@@ -42,3 +42,5 @@
 0x8011B5FC,OSReport
 # (file name r3, line number r4 = 0x37D, message r5) in the DVD asserts; ends in PPCHalt: OSPanic(file, line, msg, ...)
 0x8011B68C,OSPanic
+# between AIRegisterDMACallback (0x80135040) and AIStartDMA (0x80135100) in SDK order; the THP audio DMA callback (0x8009E204) calls it with (buffer, 0x180)
+0x80135084,AIInitDMA

@@ -1,0 +1,22 @@
+# Ported from rt4eaf by scripts/port-symbols.py (masked-word alignment of the two main.dol text sections; every entry verified: same first words, >= 90% of the words equal, mapped bl targets agree). Evidence comments were written on the source release; code addresses quoted in them are remapped, data addresses and register offsets are the source's.
+0x800B1944,OSDisableInterrupts  #  [rt4eaf 0x8011F2A0]
+0x800B1958,OSEnableInterrupts  #  [rt4eaf 0x8011F2B4]
+0x800B1990,__OSSetInterruptHandler  #  [rt4eaf 0x8011F2EC]
+0x800B4710,OSEnableScheduler  #  [rt4eaf 0x801220C4]
+0x800B4C34,OSYieldThread  #  [rt4eaf 0x801225E8]
+0x80004338,memmove  #  [rt4eaf 0x80004338]
+0x8000443C,memset  #  [rt4eaf 0x8000443C]
+0x800D0BEC,GXDrawDone  #  [rt4eaf 0x8013D418]
+0x8010C490,WUDInit  #  [rt4eaf 0x8017B4AC]
+0x800F8488,WPADInit  #  [rt4eaf 0x80164440]
+# not ported: 0x80172D00 KPADInit
+0x800B4C70,OSCreateThread  #  [rt4eaf 0x80122624]
+0x800B4C1C,__OSReschedule  #  [rt4eaf 0x801225D0]
+0x800CA9D0,__AXInitDSPTask  #  [rt4eaf 0x801371FC]
+0x800D0BA0,GXWaitDrawDone  #  [rt4eaf 0x8013D3CC]
+# not ported: 0x801725D4 KPADRead
+0x800AC06C,OSSetAlarm  #  [rt4eaf 0x801199C8]
+0x800ADCA0,OSReport  #  [rt4eaf 0x8011B5FC]
+0x800ADD30,OSPanic  #  [rt4eaf 0x8011B68C]
+# Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
+0x800C8858,AIInitDMA  #  [rt4eaf 0x80135084]
