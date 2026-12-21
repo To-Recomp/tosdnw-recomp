@@ -55,13 +55,13 @@ Symbols (`symbols/rt4eaf.csv`, 297 names): `tools/sdk-identify` with Twilight Pr
 
 What the USA build does today (headless run, 30 s): `_start`, OS and exception tables, IPC to `/dev/stm/*`, `/dev/es` (title id, data directory), `SYSCONF` read through `/dev/fs`, `/dev/di` opened, GX initialised, the 14 interrupt handlers registered, the memory manager creates its five heaps (MEM1 18.7 MB, MEM2 3 + 18 + 30 + 3.8 MB) and allocates, the home-button-menu archive `HomeButton2/homeBtn_ENG.arc` is read from the disc through `/dev/di` at its FST offset.
 
-It then stops: `HBMInit` (`0x801AA348`) receives the pointer `0x7CDE5748`, which is not memory, and its allocator callback loop spins. Not yet known whether the pointer is an emulation fault (a wrong value read back from a device, an instruction the generator did not translate) or a name bound to a replacement that does not fit; all heap allocations before it succeed. The screen stays black (3 frames presented).
+It then stops in the home-button-menu setup (`func_80087458`, which builds the `HBMDataInfo` at `0x804D96B8` and calls `HBMInit`, `0x801AA348`): the allocator the menu uses (`MEMAllocFromAllocator`, `0x801585B0`) reads its object from the global at `0x803CAD44`, which is still 0, so the allocator callback loop spins in `func_801AA328`. At that moment the `HBMDataInfo` fields at `+0x10` (heap or buffer) and `+0x3C` (user allocator) read 0, although the code stores the result of an allocation there at `0x8008759C` and all allocations before succeed (checked with gdb: heap `0x91234000`, `0x805A9020` and `0x93034000` return non-zero blocks). Unresolved: whether the info is cleared after the store (a `memset` bound to the wrong range?) or the dump is taken after a later reset. The screen stays black (3 frames presented). An earlier note in this file that `HBMInit` receives `0x7CDE5748` was a misread of a register in gdb and is withdrawn.
 
 Not tested: everything after `HBMInit`: video output, audio (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates), input (no Wii Remote path yet), saves, THP movies, the other three releases.
 
 ## Next steps, in order
 
-1. Find where `0x7CDE5748` comes from (`func_80087458` builds the `HBMDataInfo` at `0x800875E0`; `scripts/regen.sh` with the recompiler's `--trace` shows the call order).
+1. Find why the `HBMDataInfo` at `0x804D96B8` reads 0 when `HBMInit` runs (`func_80087458`; the recompiler's `--trace` shows the call order; a store watch with `GCRECOMP_WATCH=0x804D96C8:4` shows who writes it).
 2. Name the thread, message, mutex and alarm functions the game uses that `identify` did not find (`OSCreateThread`, `OSInitMessageQueue`, ...), by hand with `strxref.py` / `sdaxref.py` evidence, so the scheduler HLE serves them.
 3. `symbols/rt4eaf.extra_funcs.txt` from the unresolved calls of each run (`scripts/add-unresolved.sh`).
 4. First frames: check the GP output against Dolphin, then the Wii AX audio.
