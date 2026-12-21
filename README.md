@@ -4,7 +4,7 @@ to-recomp/tosdnw-recomp
 
 Static recompilation of Tales of Symphonia: Dawn of the New World (*Ratatosk no Kishi*): Wii (USA, Europe, Japan rev 0 and 1) and PlayStation 3 HD (USA, Europe). One repository, one release per platform and region. Known dumps and their status: `dumps.toml`. Findings and order of work: `docs/platforms.md`. Decisions: `docs/adr/`.
 
-Status: M1, bring-up of the USA build. The executable is recompiled to C++ (8 468 functions), links against `gcrecomp` (branch `wii-mem2`: MEM2, IPC, an IOS) and boots through OS, IOS, disc and heap initialisation and draws the first screen (the wrist-strap notice); no sound, no Wii Remote input yet (`docs/platforms.md`).
+Status: M1, bring-up of the USA build. The executable is recompiled to C++ (8 468 functions), links against `gcrecomp` (branch `wii-mem2`: MEM2, IPC, an IOS) and boots through OS, IOS, disc and heap initialisation and draws the first screen (the wrist-strap notice); the Wii AX microcode is emulated (tones verified in a WAV dump, not by ear); the host pad drives the Wii Remote reads; USA, Europe and Japan (rev 0, rev 1) reach the title screen (`docs/platforms.md`).
 
 ## Tools
 

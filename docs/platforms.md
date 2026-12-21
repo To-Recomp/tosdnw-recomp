@@ -62,7 +62,7 @@ Two defects found and fixed on the way (both in `gcrecomp`, branch `wii-mem2`):
 A third generator defect explained the unlinked list: **a function whose tail jump reaches code below its own entry started executing in that borrowed block** (blocks are emitted in address order). The thunk `0x801AA328` ran the code of `0x801585B0` first. The recompiler now begins such functions with a `goto` to their entry.
 
 Then, in order, each fixed with a small replacement or a name:
-- the audio initialisation (`0x801371FC`, named `__AXInitDSPTask`) spins on a flag the Wii AX microcode would set; the Wii AX microcode is not emulated, so `src/main.cpp` sets the flag (silent audio for now);
+- the audio initialisation (`0x801371FC`, `__AXInitDSPTask`) spins on a flag the Wii AX microcode's first interrupt sets; it was bypassed in `src/main.cpp` until the Wii AX microcode was emulated (see "Wii AX audio" below; the bypass is gone);
 - `GXWaitDrawDone` (`0x8013D3CC`): the Revolution SDK splits `GXDrawDone` into `GXSetDrawDone` and this; the GP has finished when the caller waits, so it uses the existing `GXDrawDone` replacement.
 
 **The wrist-strap screen was a loading screen, and the DVD read never ended: three more generator and runtime defects.**
@@ -85,7 +85,7 @@ Debugging aids added: the watchdog report lists the guest threads (state, sleep 
 
 Input: `KPADRead` (`0x801725D4`, named) and `WPADProbe` answer from the host pad (`gcrecomp/src/os/wpad_funcs.cpp`: D-pad, A, B, X to 1, Y to 2, Start to +, Z to -, L to Home; one 0xF0-byte `KPADStatus` per call, no pointer, no accelerometer). `TOSDNW_PRESS="0x100@20,0x1000@23"` holds PAD bits (A `0x100`, Start `0x1000`) for 300 ms at those seconds (through `g_pad_inject`, because the window layer rewrites `g_pad` each frame).
 
-Not tested: gameplay past the title screen (new game, load, menus), the sound of the movie and of the game (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates; AX init is bypassed; the THP audio callback runs but is heard through the GameCube AI path only if a sink is on), saves, the other THP movies, Wii Remote pointer and motion, a Windows run, a check of the GP output against Dolphin. `tos-recomp` has not been regenerated or run against the generator changes of this branch (tail-call split, jump tables, SPR hooks) nor the alarm fix.
+Not tested: gameplay past the title screen (new game, load, menus), how the movie's and the game's sound actually sounds (see "Wii AX audio"), saves, the other THP movies, Wii Remote pointer and motion, a Windows run, a check of the GP output against Dolphin. `tos-recomp` has not been regenerated or run against the generator changes of this branch (tail-call split, jump tables, SPR hooks) nor the alarm fix.
 
 ## The other releases
 
@@ -93,16 +93,22 @@ Not tested: gameplay past the title screen (new game, load, menus), the sound of
 
 - **Europe (RT4PAF):** boots like the USA build, same movie, same title screen.
 - **Europe (RT4PAF):** the same as the USA build, rebuilt with the AI fix: the opening movie plays (1 675 distinct frames in a 90 s run) up to the title.
-- **Japan (RT4JAF rev 0 and rev 1):** stops after the wrist-strap screens. The text of "Checking Wii system memory" is drawn with a Japanese font: `font1.bin` is a cabinet holding a 3.67 MB TPL, and the loader (`0x80081630`) allocates `0x3804E0` bytes from the last MEM2 heap (`0x93034000`..`0x933E0000`, 3.84 MB: the three heaps before it are fixed at `0x32000`, `0x1200000` and `0x1E00000` and the last takes the rest of the arena, so it depends on `OSGetMEM2ArenaHi`). By then `0.93 MB` are in that heap, so the allocation fails, the loader stores NULL in the font slot (`r13-30556`) and the text drawer (`0x80081878`) relocates "the resource" at address 0 (`0x80083EFC`: `Bad address` at `0x41460002`, instruction words used as addresses). With `GCRECOMP_MEM2_ARENA_HI=0x93600000` the allocation succeeds and the run goes on to `menu_tex.dat`, then hangs in the IPC library's request queue (`0x800C2A78`, entered from the IPC interrupt, a halt loop `b .` reached when the 4-slot ring is full). Not understood: what a console's arena looks like (a larger one is a guess; the IOS heap at `0x933E0000` would overlap it) or why the ring fills only here. The cabinet decoding itself is right for the USA `logo.bin` (the decompressed image matches `cabextract` byte for byte). `KPADRead` and `KPADInit` have no counterpart in the Japanese builds (a different KPAD library version): there is no host-pad input there until they are found.
+- **Japan (RT4JAF rev 0 and rev 1):** reaches the title screen (Japanese text drawn correctly) and plays the opening movie, headless and with `TOSDNW_PRESS`. Two things differed from the USA build. (1) The text of "Checking Wii system memory" is drawn with a Japanese font: `font1.bin` is a cabinet holding a 3.67 MB TPL, and the loader (`0x80081630`) allocates `0x3804E0` bytes from the last MEM2 heap (`0x93034000`..arena end: the three heaps before it are fixed at `0x32000`, `0x1200000` and `0x1E00000`, the last takes the rest of the arena, so its size depends on `OSGetMEM2ArenaHi`). With the old arena end `0x933E0000` that heap is 3.84 MB, the allocation failed, the loader stored NULL and the text drawer relocated address 0 (`Bad address` at `0x41460002`). `gcrecomp` now defaults the arena end to `0x93600000` (`hw::WII_MEM2_ARENA_DEFAULT_HI`, override `GCRECOMP_MEM2_ARENA_HI`); this value is inferred (enough for the 3.67 MB font plus what is already in the heap), not measured on a console. (2) The earlier hang in the IPC library (`0x800C2A78`, "freeDvdContext.inUse is true", a `b .` loop) was not a full ring: with the arena enlarged but the IOS heap still at `0x933E0000`, the font data overwrote the IPC request blocks there. The IOS heap now follows the arena end. `KPADRead`, `KPADInit` and `AIRegisterDMACallback` are named by hand in `rt4jaf.manual.csv` / `rt4jaf1.manual.csv` (addresses in the CSVs), so the host pad works there too.
+
+## Wii AX audio
+
+`DSPInit` (`0x801399DC` USA) is no longer named: its HLE only printed, so the SDK's `__DSPHandler` was never registered on interrupt 7 and the DSP task never ran. Unnamed, the SDK's own DSP code boots the emulated DSP ROM, uploads the game's microcode (crc `347112BA`, the Wii AX microcode) and receives its interrupts. `gcrecomp` (`src/audio/ax_hle.cpp`, `AxUcode` with `kCrcWii` / `kCrcWiiLater`) models that microcode: 3 ms frames (96 samples), command ids 0x00-0x0E (setup, process voice list, aux mix, compressor, output, Wiimote output, end), a parameter block without the updates section, voices read from main memory (MEM1/MEM2, no ARAM on a Wii), 29-bit physical addresses. The command ids and the parameter block layout were checked against the lists the game sends (`GCRECOMP_AX_TRACE=1`: 0 unknown commands over 18 000 lists). The Wiimote speaker buses are left silent. Other Wii microcode builds (other crcs) are not modelled.
+
+Verified (USA, headless, `GCRECOMP_DUMP_AUDIO`): from the title screen on, the WAV carries distinct musical tones (dominant frequencies 247, 331, 440, 524 Hz), left and right differ, peak 12 400; the dump is silent before that, including during the opening movie (not explained: the movie's audio may take the AI DMA path, which the dump does not capture; not checked). Not verified: that it sounds right (no listening, no comparison with Dolphin), EU and JP sound, Windows, the Wiimote speaker, aux effects (reverb), the old Wii microcode builds.
 
 ## Next steps, in order
 
 1. New game and the first field map; compare the picture with Dolphin.
-2. The Japanese builds: the MEM2 arena and the IPC request ring (above), then `KPADRead` / `KPADInit`.
+2. (done) The Japanese builds reach the title.
 3. Name the thread, message, mutex and alarm functions the game uses that `identify` did not find (`OSCreateThread`, `OSInitMessageQueue`, ...), by hand with `strxref.py` / `sdaxref.py` evidence, so the scheduler HLE serves them.
 4. Regenerate and run `tos-recomp` against this branch of `gcrecomp` (tail-call split, jump tables, SPR hooks, alarm fix).
-5. Wii AX audio; NAND save data; the Wii Remote pointer and motion.
-6. Wii AX audio for the game's own sound (BRSAR streams).
+5. NAND save data; the Wii Remote pointer and motion.
+6. Listen to the game's own sound (BRSAR streams) and compare it with Dolphin.
 
 ## Not tested
 

@@ -244,7 +244,6 @@ address	name	method	score	start_ok	agreed	unit	reference
 0x801399A4	DSPCheckMailFromDSP	align	1.0	1	1	dolphin/dsp/dsp.c	tp.dol+tww.dol
 0x801399B4	DSPReadMailFromDSP	align	0.73	0	1	dolphin/dsp/dsp.c	tp.dol+tww.dol
 0x801399C8	DSPSendMailToDSP	exact	1.0	1	1	dolphin/dsp/dsp.c	tp.dol+tww.dol
-0x801399DC	DSPInit	version	1.0	0	1	dolphin/dsp/dsp.c	tp.dol+tww.dol
 0x80139C10	__DSP_debug_printf	align	1.0	1	1	dolphin/dsp/dsp_debug.c	tp.dol+tww.dol
 0x8013A094	__DSP_exec_task	align	0.66	0	1	dolphin/dsp/dsp_task.c	tp.dol+tww.dol
 0x8013A238	__DSP_boot_task	align	0.74	0	1	dolphin/dsp/dsp_task.c	tp.dol+tww.dol
