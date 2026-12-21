@@ -19,6 +19,7 @@
 #include "gcrecomp/hw/hollywood.h"
 #include "gcrecomp/ios.h"
 #include "gcrecomp/runtime.h"
+#include "gcrecomp/threads.h"
 #include "recomp_funcs.h"
 
 void register_recompiled_functions(gcrecomp::FuncTable& table);
@@ -140,6 +141,7 @@ int main(int argc, char** argv) {
                    g_ctx.r[1], g_ctx.lr);
       std::fprintf(stderr, "[watchdog] pc-less registers: r3=%08X r4=%08X r5=%08X r29=%08X r30=%08X r31=%08X\n", g_ctx.r[3], g_ctx.r[4], g_ctx.r[5],
                    g_ctx.r[29], g_ctx.r[30], g_ctx.r[31]);
+      sched::dump_threads();
       if (const char* dump = std::getenv("TOSDNW_DUMP")) {  // TOSDNW_DUMP=0xADDR: 0x80 bytes of guest memory
         const uint32_t a = uint32_t(std::strtoul(dump, nullptr, 0));
         for (uint32_t i = 0; i < 0x80; i += 16)

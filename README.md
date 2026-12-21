@@ -13,7 +13,7 @@ Status: M1, bring-up of the USA build. The executable is recompiled to C++ (8 46
 
 - `scripts/build-symbols.sh`: `symbols/rt4eaf.csv` from the `tools/sdk-identify` result and the hand names.
 - `scripts/add-unresolved.sh LOG`: adds the addresses of a run's "Unresolved call" lines to `symbols/rt4eaf.extra_funcs.txt`.
-- `src/main.cpp` (`tosdnw_boot`, CMake target; build under `/var/tmp`): loads an extracted game and runs it for N seconds with a watchdog. `GCRECOMP_IPC_TRACE=1` and `GCRECOMP_IOS_TRACE=1` log the IPC registers and the IOS requests, `TOSDNW_DUMP=0xADDR` dumps guest memory at the end, `TOSDNW_SCREENSHOT_DIR` saves frames.
+- `src/main.cpp` (`tosdnw_boot`, CMake target; build under `/var/tmp`): loads an extracted game and runs it for N seconds with a watchdog. `GCRECOMP_IPC_TRACE=1` and `GCRECOMP_IOS_TRACE=1` log the IPC registers and the IOS requests, `TOSDNW_DUMP=0xADDR` dumps guest memory at the end, `TOSDNW_SCREENSHOT_DIR` saves frames (the directory must exist), `TOSDNW_PRESS="0x1000@55,0x100@58"` holds PAD buttons for 300 ms at those seconds. The watchdog report lists the guest threads; `GCRECOMP_THREAD_TRACE=1` and `GCRECOMP_SLEEP_TRACE=0xQUEUE` trace thread and queue operations.
 
 ## Providing your game
 

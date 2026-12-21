@@ -38,6 +38,7 @@
 0x80119710,OSInitAlarm
 0x80119768,OSCreateAlarm
 0x80119778,InsertAlarm
+0x801199C8,OSSetAlarm
 0x80119ABC,OSCancelAlarm
 0x80119BD4,DecrementerExceptionCallback
 0x80119E00,DecrementerExceptionHandler
@@ -78,6 +79,8 @@
 0x8011B214,OSInitContext
 0x8011B2D0,OSDumpContext
 0x8011B5B4,__OSContextInit
+0x8011B5FC,OSReport
+0x8011B68C,OSPanic
 0x8011BD30,PackArgs
 0x8011DFD8,GetFontCode
 0x8011E2B0,OSGetFontEncode

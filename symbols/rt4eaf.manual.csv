@@ -36,3 +36,9 @@
 # KPADRead(chan, KPADStatus*, count): the stride 0x538 per channel (mulli r0,r3,0x538), 0x10 samples asked by the game at 0x80087B98
 # and 0x800882D4 and the count returned in r3 (bgt after the call); the largest function of the KPAD module
 0x801725D4,KPADRead
+# called by OSSleepTicks after OSCreateAlarm: (alarm, -, ticks in r5:r6, handler r7); stores 0 in +24/+28, adds __OSGetSystemTime, InsertAlarm
+0x801199C8,OSSetAlarm
+# called with a format string in r3 and crxor 6,6,6 (no float args): OSReport(const char* fmt, ...)
+0x8011B5FC,OSReport
+# (file name r3, line number r4 = 0x37D, message r5) in the DVD asserts; ends in PPCHalt: OSPanic(file, line, msg, ...)
+0x8011B68C,OSPanic
