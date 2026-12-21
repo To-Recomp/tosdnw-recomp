@@ -173,7 +173,7 @@
 0x800C5038,VIGetCurrentLine
 0x800C50C8,VIGetTvFormat
 0x800C5164,__VIDisplayPositionToXY
-# not ported: 0x80135040 AIRegisterDMACallback  (see the porting report)
+0x800C875C,AIRegisterDMACallback
 0x800C881C,AIStartDMA
 0x800C8830,AIStopDMA
 0x800C8884,AIInit
@@ -301,8 +301,8 @@
 0x800E37F0,ProbeBarnacle
 0x800E3968,__OSEnableBarnacle
 0x800F83C8,WPADInit
-# not ported: 0x801725D4 KPADRead  (see the porting report)
-# not ported: 0x80172D00 KPADInit  (see the porting report)
+0x80139C28,KPADRead
+0x8013A354,KPADInit
 0x8010C3D0,WUDInit
 # Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
 0x800C87A0,AIInitDMA

@@ -20,3 +20,9 @@
 0x800ADD30,OSPanic  #  [rt4eaf 0x8011B68C]
 # Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
 0x800C8858,AIInitDMA  #  [rt4eaf 0x80135084]
+# same prologue and callback-slot load as the USA build (0x80135040), 0x44 before AIInitDMA; the port tool rejected it (the SDA offset in the immediates differs)
+0x800C8814,AIRegisterDMACallback
+# masked-word search of the USA KPADRead (0x801725D4): 35 of its first 40 words match here
+0x80139CE8,KPADRead
+# same, KPADInit (0x80172D00): 36 of 40
+0x8013A414,KPADInit
