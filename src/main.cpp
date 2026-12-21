@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
         uint16_t held = 0;
         for (const Press& p : presses)
           if (t * 100 >= p.at_ms && t * 100 < p.at_ms + 300) held |= p.bits;
-        g_pad[0].buttons = held;
+        g_pad_inject = held;
       }
       if (t % 50 == 49) {
         uint32_t addr = 0, lr = 0;

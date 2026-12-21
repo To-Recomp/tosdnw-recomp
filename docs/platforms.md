@@ -67,11 +67,15 @@ Then, in order, each fixed with a small replacement or a name:
 
 **State now: the USA build draws.** Headless run, 45 s, 60 frames saved, 56 of them non-black: the wrist-strap health-and-safety screen (`strapA_640x480_English.bin`, "Put on and tighten the wrist strap...") renders correctly on the GP's OpenGL backend (checked by eye on the last frame). `/dev/di` serves about 4.5 MB of game data after the home-button archive (files at partition offsets `0xB10EB1A0` to `0xB130C2E0`). The run is still loading when the watchdog stops it.
 
+Input: `KPADRead` (`0x801725D4`, named) and `WPADProbe` now answer from the host pad (`gcrecomp/src/os/wpad_funcs.cpp`: D-pad, A, B, X to 1, Y to 2, Start to +, Z to -, L to Home; one 0xF0-byte `KPADStatus` per call, no pointer, no accelerometer). `KPADRead` is called about 5 000 times in 130 s. `TOSDNW_PRESS="0x100@20,0x100@23"` holds PAD bits for 300 ms at those seconds (through `g_pad_inject`, because the window layer rewrites `g_pad` each frame).
+
+Where it waits now (guest threads sampled with gdb): the main thread sleeps in `DVDReadPrio` (`0x801285C4`), whose wait loop ends when the command block state (`[r27+0xC]`) becomes 0, -1 or 10 and whose wake-up is the read callback at `0x801286EC` (`OSWakeupThread(r13-0x7430)`); the last `/dev/di` read (`0x4F20` bytes at `0xB130C2E0`) was answered and its IPC interrupt taken, yet the state never reaches the end. The strap notice therefore cycles its two pages every 300 frames and the A presses do not advance it (a loading screen waiting for the load to finish, not for a button, as far as the code shows). The other guest threads wait in `OSReceiveMessage` / `OSSleepThread` (loader and audio threads).
+
 Not tested: everything after the wrist-strap screen: the title screen, audio (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates), input (no Wii Remote path yet), saves, THP movies, the other three releases.
 
 ## Next steps, in order
 
-1. See what follows the wrist-strap screen (it waits for a Wii Remote button or a timer): that needs input, so item 5 comes first. A regression run of `tos-recomp` against the three generator fixes (`bctr` tail call, entry block, scheduler replacements) is owed.
+1. Why the DVD command block never reaches its end state after the last read: compare with the SDK's `stateBusy`/`cbForStateBusy` flow (`DVDLowRead` callback result semantics; the DI result is `1`), and check whether a second command is queued behind it. A regression run of `tos-recomp` against the three generator fixes (`bctr` tail call, entry block, scheduler replacements) is owed.
 2. Name the thread, message, mutex and alarm functions the game uses that `identify` did not find (`OSCreateThread`, `OSInitMessageQueue`, ...), by hand with `strxref.py` / `sdaxref.py` evidence, so the scheduler HLE serves them.
 3. `symbols/rt4eaf.extra_funcs.txt` from the unresolved calls of each run (`scripts/add-unresolved.sh`).
 4. First frames: check the GP output against Dolphin, then the Wii AX audio.
