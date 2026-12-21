@@ -4,11 +4,12 @@ to-recomp/tosdnw-recomp
 
 Static recompilation of Tales of Symphonia: Dawn of the New World (*Ratatosk no Kishi*): Wii (USA, Europe, Japan rev 0 and 1) and PlayStation 3 HD (USA, Europe). One repository, one release per platform and region. Known dumps and their status: `dumps.toml`. Findings and order of work: `docs/platforms.md`. Decisions: `docs/adr/`.
 
-Status: M0, analysis. The four Wii executables load and `gcrecomp`'s function discovery runs on each; no recompiler output yet.
+Status: M0, analysis. The USA executable is recompiled to C++ (8 445 functions) and passes a syntax check; nothing links or runs yet because `gcrecomp` has no MEM2 (`docs/platforms.md`).
 
 ## Tools
 
 - `tools/dump_identify.py dumps.toml <file-or-folder>...`: reads the clear header of a Wii image (RVZ, WIA, ISO), the folder of an extracted Wii game, or a PS3 PKG, and matches it against `dumps.toml`. Read-only, never decrypts. `python3 -m pytest tests`.
+- `scripts/regen.sh [--game DIR] [--check]`: builds `gcrecomp_recompiler` (sibling `gcrecomp/`, build dir under `/var/tmp`) and generates the C++ from `DIR/sys/main.dol` into the git-ignored `generated/<gameid>/`; `--check` syntax-checks every file.
 
 ## Providing your game
 

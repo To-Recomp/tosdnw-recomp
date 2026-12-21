@@ -31,8 +31,24 @@ Verified by `nodtool verify`: each RVZ is lossless and matches Redump (`dumps.to
 - Data (`files/`, USA): 13 390 files, 3.85 GB: `Sound/ToSM.brsar` and 10 460 `.brstm` streams, `Movie/*.thp` (four), TPL textures, `Map`, `Char`, `BATTLE`, `EvMotion`, `Chat`, `Effect`, `HomeButton2`. Europe ships per-language `strap*` and `menu_tex.*` files (17 554 files).
 - `gcrecomp` has the Gekko recompiler, GX, AX/DSP, DVD, CARD and PAD HLE. Missing for this game: Wii Remote (WPAD/KPAD, the game asks for rumble and Wii Remote features), NAND (save data, "Wii system memory" messages), SC (system config: language, aspect ratio), HBM, NWC24 stubs, MEM2, and the Wii DVD path (no GameCube disc layout: `common`'s `GcmImage` is GameCube only). Nothing of this is implemented yet.
 
+## Wii USA: generated code (`scripts/regen.sh`, no symbols)
+
+`scripts/regen.sh` (game folder in `extracted/wii-us`, output in the git-ignored `generated/rt4eaf`) runs `gcrecomp_recompiler` on `sys/main.dol`: 8 445 functions in 43 `recomp_NNNN.cpp` files plus `recomp_funcs.h`, `recomp_common.h` and `recomp_register.cpp`, 68 MB, under one second. `--check` compiles every file with `g++ -std=c++20 -fsyntax-only` against `gcrecomp/include`: 0 failing files (8.5 s, 4 jobs). Syntax only: nothing is linked or run.
+
+What the generator did not translate (counted in the output):
+- 48 words `0x00000000` in the code range: padding, not instructions.
+- 1 `dcbz_l` (`0x10061FEC` at `0x8011A94C`, primary opcode 4, xo 1014, Gekko locked-cache zeroing), printed as `ps_???`.
+- `mtspr` to supervisor registers, emitted as comments: DSISR, DAR, SRR0/1, SPRG0-3, EAR, the BATs 0-7 (528-543, 560-575) and others. They configure the MMU in OS start-up; the runtime's flat memory makes them irrelevant unless the game reads them back.
+- gcrecomp's `srawi` by 31 emits `(1 << 31) - 1`, signed overflow (a warning, `-Woverflow`), correct with GCC today but undefined behaviour. Fix belongs in `gcrecomp`.
+
+No symbol file exists yet, so the generated code names no SDK function and no `lookup_os_func` replacement is bound: the Revolution OS, DVD, VI and GX code would be recompiled as the game's own and run against emulated hardware registers.
+
+## Blocker found: MEM2
+
+The generated code builds MEM2 addresses (`lis` with `0x9000` to `0x9340`: 26 uses of `0x90000000`, several of `0x93000000` and `0x93400000`, the top of MEM2). `gcrecomp`'s `Memory` maps only `0x80000000`/`0xC0000000` mirrors of one RAM block (`src/runtime/memory.cpp`), so every MEM2 access would fault. Needed in `gcrecomp` before anything runs: a second 64 MB region at `0x90000000` (and its uncached mirror `0xD0000000`), a Wii `GameConfig` (console type, MEM2 arena bounds in low memory), and Revolution OS names bound by a symbol file (`tools/sdk-identify` with Revolution decompilation maps).
+
 ## Not tested
 
-- Whether the recompiled output compiles and boots (nothing generated yet).
+- Linking, booting or running the generated code. Other releases: code generated for none (only function discovery counts above).
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
