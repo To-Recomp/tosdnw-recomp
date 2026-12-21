@@ -25,6 +25,10 @@ void register_recompiled_functions(gcrecomp::FuncTable& table);
 
 using namespace gcrecomp;
 
+// The Wii AX microcode is not emulated yet, so nothing would ever call the DSP's init-complete callback that the SDK spins on
+// (the flag at r13-0x7170 in this build). Until the AX HLE exists the audio initialisation completes at once, silently.
+static void axinit_dsp_task(PPCContext* ctx, Memory* mem) { mem->write32(ctx->r[13] - 0x7170, 1); }
+
 static uint32_t be32(const uint8_t* p) { return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) | (uint32_t(p[2]) << 8) | p[3]; }
 
 static bool read_file(const std::string& path, std::vector<uint8_t>& out) {
@@ -83,6 +87,7 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "cannot load %s/sys/main.dol\n", game.c_str());
     return 1;
   }
+  register_game_hle("__AXInitDSPTask", axinit_dsp_task);
   register_recompiled_functions(g_func_table);
 
   gp::Config gp_config;

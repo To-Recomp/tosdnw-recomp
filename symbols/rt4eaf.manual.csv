@@ -27,3 +27,9 @@
 0x80122624,OSCreateThread
 # if [r13-0x74c4] (a reschedule is wanted) is set: SelectThread(0); returns otherwise
 0x801225D0,__OSReschedule
+# AX: fills the DSP task descriptor at 0x803BF5C0 (callbacks, ucode address), calls DSPInit and DSPAddTask, then spins on [r13-0x7170]
+# until the DSP's init-complete callback sets it. The Wii AX microcode is not emulated: src/audio_hle.cpp answers.
+0x801371FC,__AXInitDSPTask
+# OSDisableInterrupts; loop: OSSleepThread(r13-0x7070) while the byte [r13-0x7068] is 0 (set by the PE-finish interrupt handler); the
+# companion GXSetDrawDone at 0x8013D334 writes the draw-done BP command and clears that byte
+0x8013D3CC,GXWaitDrawDone

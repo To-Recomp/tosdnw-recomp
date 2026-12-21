@@ -59,13 +59,19 @@ Two defects found and fixed on the way (both in `gcrecomp`, branch `wii-mem2`):
 - **SDK scheduler reached directly.** The Wii's DVD code calls `SelectThread` (`0x801223A8`) and `__OSReschedule` (`0x801225D0`); recompiled, they load a thread's registers from its `OSContext` (`OSLoadContext`) and replaced the running context (`r1` became `0x802210A8`, `r29` an instruction word: the source of the `Bad address` lines). Both are now replacements in `thread_funcs.cpp`.
 - **Generator: `bctr` tail calls fell through.** The fallback of an unresolved `bctr` ran the indirect call and then continued into the code laid out after it; the allocator thunk `0x801AA328` (a tail call through the allocator's function table) was fused with the neighbouring thunk and looped for ever. The recompiler now emits `return;` after the switch. This changes the generated code of every game, GameCube ones included (the old output was wrong there too, but no regression run of `tos-recomp` was done).
 
-State now (headless, 40 s): no `Bad address`, `HBMInit` returns and continues to `func_801AA97C`, which builds the home-button-menu layout and spins in a loop at `0x801AAAEC`: it walks a list (`r24 = [r24]` until the list head `r3+0x14`, comparing names with `strcmp` at `0x80149B88`) whose nodes are not linked, so it reads low memory for ever. The list is built by the layout code from the `homeBtn_ENG.arc` data in `0x93034060`; the cause is open (a mistranslated instruction in the layout or U8-archive code, or a function the runtime replaces that does not fit). Still no frame (0 presented).
+A third generator defect explained the unlinked list: **a function whose tail jump reaches code below its own entry started executing in that borrowed block** (blocks are emitted in address order). The thunk `0x801AA328` ran the code of `0x801585B0` first. The recompiler now begins such functions with a `goto` to their entry.
 
-Not tested: everything after `HBMInit`: video output, audio (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates), input (no Wii Remote path yet), saves, THP movies, the other three releases.
+Then, in order, each fixed with a small replacement or a name:
+- the audio initialisation (`0x801371FC`, named `__AXInitDSPTask`) spins on a flag the Wii AX microcode would set; the Wii AX microcode is not emulated, so `src/main.cpp` sets the flag (silent audio for now);
+- `GXWaitDrawDone` (`0x8013D3CC`): the Revolution SDK splits `GXDrawDone` into `GXSetDrawDone` and this; the GP has finished when the caller waits, so it uses the existing `GXDrawDone` replacement.
+
+**State now: the USA build draws.** Headless run, 45 s, 60 frames saved, 56 of them non-black: the wrist-strap health-and-safety screen (`strapA_640x480_English.bin`, "Put on and tighten the wrist strap...") renders correctly on the GP's OpenGL backend (checked by eye on the last frame). `/dev/di` serves about 4.5 MB of game data after the home-button archive (files at partition offsets `0xB10EB1A0` to `0xB130C2E0`). The run is still loading when the watchdog stops it.
+
+Not tested: everything after the wrist-strap screen: the title screen, audio (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates), input (no Wii Remote path yet), saves, THP movies, the other three releases.
 
 ## Next steps, in order
 
-1. Why the list at `r3+0x14` (`func_801AA97C`, loop `0x801AAAEC`) has unlinked nodes: compare the layout code's instructions with the generator's output (paired singles, `cntlzw`, `rlwimi`), and run it against a known-good emulation of the same function for a test input. A unit test of the generated code against an interpreter would catch this class of fault generally.
+1. See what follows the wrist-strap screen (it waits for a Wii Remote button or a timer): that needs input, so item 5 comes first. A regression run of `tos-recomp` against the three generator fixes (`bctr` tail call, entry block, scheduler replacements) is owed.
 2. Name the thread, message, mutex and alarm functions the game uses that `identify` did not find (`OSCreateThread`, `OSInitMessageQueue`, ...), by hand with `strxref.py` / `sdaxref.py` evidence, so the scheduler HLE serves them.
 3. `symbols/rt4eaf.extra_funcs.txt` from the unresolved calls of each run (`scripts/add-unresolved.sh`).
 4. First frames: check the GP output against Dolphin, then the Wii AX audio.
