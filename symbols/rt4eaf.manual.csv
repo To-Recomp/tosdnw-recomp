@@ -22,3 +22,6 @@
 0x80164440,WPADInit
 # KPAD: calls OSRegisterVersion with the KPAD version string at the end (pointer at r13-0x7A58) after resetting the 4 channels
 0x80172D00,KPADInit
+# OSCreateThread(thread, func, arg, stack, size, priority, attr): rejects a priority outside 0..31 (cmpwi r8,0 / r8,0x1f), saves
+# r26.. through __savegpr_26 (0x8014293C); sits right before OSExitThread, which the scheduler HLE already binds
+0x80122624,OSCreateThread
