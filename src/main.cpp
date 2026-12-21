@@ -89,6 +89,7 @@ int main(int argc, char** argv) {
     return 1;
   }
   register_game_hle("__AXInitDSPTask", axinit_dsp_task);
+  if (std::getenv("TOSDNW_TRACE")) trace_set_enabled(true);  // code generated with --trace: gcrecomp prints the last calls at the first bad address
   register_recompiled_functions(g_func_table);
 
   gp::Config gp_config;
@@ -139,13 +140,33 @@ int main(int argc, char** argv) {
       last_dispatch(&addr, &lr);
       std::fprintf(stderr, "[watchdog] stopping after %d s; last dispatch 0x%08X from 0x%08X, r1=0x%08X lr=0x%08X\n", seconds, addr, lr,
                    g_ctx.r[1], g_ctx.lr);
-      std::fprintf(stderr, "[watchdog] pc-less registers: r3=%08X r4=%08X r5=%08X r29=%08X r30=%08X r31=%08X\n", g_ctx.r[3], g_ctx.r[4], g_ctx.r[5],
-                   g_ctx.r[29], g_ctx.r[30], g_ctx.r[31]);
+      std::fprintf(stderr, "[watchdog] pc-less registers: r3=%08X r4=%08X r5=%08X r13=%08X r29=%08X r30=%08X r31=%08X\n", g_ctx.r[3], g_ctx.r[4], g_ctx.r[5],
+                   g_ctx.r[13], g_ctx.r[29], g_ctx.r[30], g_ctx.r[31]);
       sched::dump_threads();
       if (const char* dump = std::getenv("TOSDNW_DUMP")) {  // TOSDNW_DUMP=0xADDR: 0x80 bytes of guest memory
         const uint32_t a = uint32_t(std::strtoul(dump, nullptr, 0));
         for (uint32_t i = 0; i < 0x80; i += 16)
           std::fprintf(stderr, "[dump] %08X: %08X %08X %08X %08X\n", a + i, g_mem.read32(a + i), g_mem.read32(a + i + 4), g_mem.read32(a + i + 8), g_mem.read32(a + i + 12));
+      }
+      if (const char* save = std::getenv("TOSDNW_SAVE")) {  // TOSDNW_SAVE=0xADDR,0xLEN,FILE: the bytes of guest memory at the end, written to FILE
+        char file[512] = {};
+        unsigned long a = 0, n = 0;
+        if (std::sscanf(save, "%lx,%lx,%511s", &a, &n, file) == 3) {
+          std::ofstream out(file, std::ios::binary);
+          for (unsigned long i = 0; i < n; ++i) out.put(char(g_mem.read8(uint32_t(a + i))));
+        }
+      }
+      if (const char* find = std::getenv("TOSDNW_FIND")) {  // TOSDNW_FIND=0xWORD[,0xNEXT]: the first 16 places in MEM1, then in MEM2, holding that word
+        const uint32_t w = uint32_t(std::strtoul(find, nullptr, 0));
+        const char* comma = std::strchr(find, ',');  // an optional second word that follows the first
+        const bool two = comma != nullptr;
+        const uint32_t w2 = two ? uint32_t(std::strtoul(comma + 1, nullptr, 0)) : 0;
+        int found = 0;
+        for (uint32_t a = 0x80000000; a < 0x81800000 && found < 16; a += 4)
+          if (g_mem.read32(a) == w && (!two || g_mem.read32(a + 4) == w2)) { std::fprintf(stderr, "[find] %08X\n", a); ++found; }
+        found = 0;
+        for (uint32_t a = 0x90000000; a < 0x94000000 && found < 16; a += 4)
+          if (g_mem.read32(a) == w && (!two || g_mem.read32(a + 4) == w2)) { std::fprintf(stderr, "[find] %08X\n", a); ++found; }
       }
       hle_dump(30);
       std::_Exit(3);

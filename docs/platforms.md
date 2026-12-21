@@ -74,22 +74,34 @@ Then, in order, each fixed with a small replacement or a name:
 
 **Jump tables.** The recompiler's jump-table detection looked 24 instructions back for the `lis` that builds the base; a base hoisted to the prologue (a callee-saved register) was missed, and an unresolved `bctr` falls back to an indirect call to the case address, which is not a function (`Unresolved call to 0x80091878`, `0x8008D904`). Detection now follows the base register back through `lis` / `addi` / `ori` / `mr` (over the entry of the function and below it, up to the next function entry), tries the earlier definitions when the nearest leads to no code table, and finds the range check up to 64 instructions above. 305 tables resolved (286 before); 98 `bctr` remain unresolved, mostly tail calls through a function pointer, and 8 in one switch cluster at `0x800284BC`..`0x80028540` whose base is not a constant.
 
-**State now: the USA build reaches the title screen.** Headless run on a fresh NAND, `TOSDNW_PRESS` pressing Start / A every 3 s from second 55: wrist-strap notices (2 pages, they cycle until the load ends), "Checking Wii system memory...", the Bandai Namco Games logo, the opening movie (the first frame decodes; the picture is stuck and its colours are wrong, see below), and after the presses the title screen: "Tales of Symphonia Dawn of the New World", "Press A and B.", checked by eye on a frame 40 s after the movie was skipped (the logo letters are speckled, a texture or TEV defect). The run keeps going at the title screen: the retrace thread, the main loop and three loader/audio threads are blocked in `OSReceiveMessage` / `OSSleepThread`, with no panic, no unresolved call and no bad address.
+**State now: the USA and Europe builds reach the title screen, the opening movie plays.** Headless run on a fresh NAND, `TOSDNW_PRESS` pressing Start / A every 3 s from second 55: wrist-strap notices (2 pages, they cycle until the load ends), "Checking Wii system memory...", the Bandai Namco Games logo, the opening movie `Movie/op.thp` (colour, moving: 2 139 distinct frames in a 90 s run, up to the title-logo scene and beyond), and after the presses the title screen "Tales of Symphonia Dawn of the New World", "Press A and B.", checked by eye (EU: the same). The run keeps going at the title screen with no panic, no unresolved call and no bad address.
+
+Three more defects fixed on the way to a correct picture and a moving movie:
+- **TLUT source address.** `BP 0x65` (LOADTLUT1) took its source from the 21 low bits of `BP 0x64`; MEM2 lies above the 64 MB that reaches, so a palette in MEM2 was read from MEM1 (garbage palette: the speckled title logo). 24 bits now.
+- **I4 / I8 alpha.** The decoder gave intensity textures an alpha of 255; hardware fills alpha with the intensity. THP builds the picture from I8 Y, U and V planes and subtracts the U and V alpha channels in TEV (`stage0: a = A0 - TEXA * K`), so the chroma was wrong (pink and green). `tests/efb_copy_test.cpp` encoded the old assumption and is corrected.
+- **`AIInitDMA` was not named** (`0x80135084`), so the recompiled one wrote the AI registers while the replacements of `AIStartDMA` and the callback chain used their own state: the THP audio callback (`0x8009E204`, the AI DMA callback that feeds a 3-slot ring) never ran, the ring filled after 3 frames and the movie stopped. Named, the callback runs and the movie plays through.
 
 Debugging aids added: the watchdog report lists the guest threads (state, sleep queue and call site, `r27`-`r29`); `GCRECOMP_THREAD_TRACE=1` logs `OSCreateThread` / `OSResumeThread` / `OSSuspendThread`; `GCRECOMP_SLEEP_TRACE=0xQUEUE` logs sleeps and wake-ups on one thread queue; `GCRECOMP_TRACE_ARGS` (already there) reads callbacks' arguments.
 
 Input: `KPADRead` (`0x801725D4`, named) and `WPADProbe` answer from the host pad (`gcrecomp/src/os/wpad_funcs.cpp`: D-pad, A, B, X to 1, Y to 2, Start to +, Z to -, L to Home; one 0xF0-byte `KPADStatus` per call, no pointer, no accelerometer). `TOSDNW_PRESS="0x100@20,0x1000@23"` holds PAD bits (A `0x100`, Start `0x1000`) for 300 ms at those seconds (through `g_pad_inject`, because the window layer rewrites `g_pad` each frame).
 
-Not tested: gameplay past the title screen (new game, load, menus), audio (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates; AX init is bypassed), saves, the other THP movies, Wii Remote pointer and motion, the other three releases, a Windows run. Known defects: the movie frame never advances and has wrong chroma (`op.thp` is decoded; the frame timing of the player waits for something we do not provide, probably the audio clock), the title-logo texture speckle, and no check of the GP output against Dolphin yet. `tos-recomp` has not been regenerated or run against the generator changes of this branch (tail-call split, jump tables, SPR hooks) nor the alarm fix.
+Not tested: gameplay past the title screen (new game, load, menus), the sound of the movie and of the game (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates; AX init is bypassed; the THP audio callback runs but is heard through the GameCube AI path only if a sink is on), saves, the other THP movies, Wii Remote pointer and motion, a Windows run, a check of the GP output against Dolphin. `tos-recomp` has not been regenerated or run against the generator changes of this branch (tail-call split, jump tables, SPR hooks) nor the alarm fix.
+
+## The other releases
+
+`scripts/port-symbols.py` of `tos-recomp` carries the names from the USA build: 294 of 305 names for Europe (`symbols/rt4paf.csv`), 297 for the Japanese builds (`rt4jaf.csv` for rev 0, `rt4jaf1.csv` for rev 1; same game id, so the release id is passed to `scripts/regen.sh --game extracted/wii-jp0 --release rt4jaf`). The rejected ones are listed by the tool (`--report`). Code generated and built for all three.
+
+- **Europe (RT4PAF):** boots like the USA build, same movie, same title screen.
+- **Japan (RT4JAF rev 0 and rev 1):** stops after the wrist-strap screens: the text of "Checking Wii system memory" is drawn with a Japanese font (`font1.bin`, a cabinet of a 3.6 MB TPL), and `0x80083EFC` (the relocation of a loaded resource, called from the text drawer `0x80081878`) walks a table of garbage (`Bad address` at `0x41460002`, instruction words used as addresses). The cabinet decoding itself is right for the USA `logo.bin` (the decompressed image matches `cabextract` byte for byte); what differs for the font is not found yet. `KPADRead` and `KPADInit` have no counterpart in the Japanese builds (a different KPAD library version): there is no host-pad input there until they are found.
 
 ## Next steps, in order
 
-1. Movie player: why the frame never advances (THP player timing, audio) and the chroma planes; compare with Dolphin.
-2. The title-logo speckle (texture format or TEV stage); then a new game and the first field map.
+1. New game and the first field map; compare the picture with Dolphin.
+2. The Japanese builds: the font resource (above), then `KPADRead` / `KPADInit`.
 3. Name the thread, message, mutex and alarm functions the game uses that `identify` did not find (`OSCreateThread`, `OSInitMessageQueue`, ...), by hand with `strxref.py` / `sdaxref.py` evidence, so the scheduler HLE serves them.
 4. Regenerate and run `tos-recomp` against this branch of `gcrecomp` (tail-call split, jump tables, SPR hooks, alarm fix).
 5. Wii AX audio; NAND save data; the Wii Remote pointer and motion.
-6. Europe and Japan builds (`scripts/port-symbols.py` of `tos-recomp` is the model for carrying the names over).
+6. Wii AX audio for the game's own sound (BRSAR streams).
 
 ## Not tested
 
