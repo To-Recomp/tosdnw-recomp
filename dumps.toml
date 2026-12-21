@@ -1,0 +1,110 @@
+# Known dumps for Tales of Symphonia: Dawn of the New World (Ratatosk no Kishi). Format 1, read by tools/dump_identify.py.
+#
+# A release is the unit the launcher installs: one platform and one region or revision.
+# status: "planned" (nothing done), "analysis" (header and executable inspected), "alpha" (boots).
+#
+# Wii dumps are RVZ files in the owner's library. `sha1` is the SHA-1 of the whole disc image as Redump lists it
+# (checked with `nodtool verify`, which reports "Redump ✅"); it is NOT the hash of the .rvz file. `game_id` and
+# `version` are read from the disc header and are what tools/dump_identify.py matches on.
+# `main_dol_sha1` is the hash of sys/main.dol once extracted: the file the recompiler reads.
+#
+# PS3 dumps are encrypted PKG files; `content_id` is plain in the PKG header. `sha1` is the hash of the .pkg file.
+# The repository never decrypts them (docs/adr/0001).
+
+format = 1
+
+[[release]]
+id = "wii-us"
+platform = "wii"
+region = "USA"
+title = "Tales of Symphonia: Dawn of the New World"
+status = "analysis"
+cpu = "Broadway"
+
+[[release.dump]]
+name = "Tales of Symphonia - Dawn of the New World (USA)"
+kind = "retail"
+source = "Redump"
+game_id = "RT4EAF"
+version = 0
+size = 3562309524        # .rvz file size
+sha1 = "e41f7276d6a0042f65aec332b4375ac64452703f"
+main_dol_sha1 = "196044a60e815fcdbdf113d39ee638ede21de737"
+
+[[release]]
+id = "wii-eu"
+platform = "wii"
+region = "Europe"
+title = "Tales of Symphonia: Dawn of the New World"
+status = "analysis"
+cpu = "Broadway"
+
+[[release.dump]]
+name = "Tales of Symphonia - Dawn of the New World (Europe) (En,Fr,De,Es,It)"
+kind = "retail"
+source = "Redump"
+game_id = "RT4PAF"
+version = 0
+size = 3735447400
+sha1 = "7e2f2a788e4e587385dda51ca0f1adc84fd73b03"
+main_dol_sha1 = "897a75a83e9cfefe68904d6e46ff58a4fbe36c0a"
+
+[[release]]
+id = "wii-jp"
+platform = "wii"
+region = "Japan"
+title = "Tales of Symphonia: Ratatosk no Kishi"
+status = "analysis"
+cpu = "Broadway"
+
+[[release.dump]]
+name = "Tales of Symphonia - Ratatosk no Kishi (Japan)"
+kind = "retail"
+source = "Redump"
+game_id = "RT4JAF"
+version = 0
+size = 3744474320
+sha1 = "bffb0ba27f4506daabdf268c6c40aa6ae0fee6b2"
+main_dol_sha1 = "f657a46f7aaee37725a523803766a41cd05662a3"
+
+[[release.dump]]
+name = "Tales of Symphonia - Ratatosk no Kishi (Japan) (Rev 1)"
+kind = "retail"
+source = "Redump"
+game_id = "RT4JAF"
+version = 1
+size = 3744587712
+sha1 = "7dbe9fda1e1cb31ce0c71aa5aa72a2548c2806de"
+main_dol_sha1 = "96bdae7c55c79a1e05065409153883679bc5e5f8"
+
+[[release]]
+id = "ps3-us"
+platform = "playstation3"
+region = "USA"
+title = "Tales of Symphonia: Chronicles - Dawn of the New World HD"
+status = "planned"
+cpu = "Cell PPU"
+
+[[release.dump]]
+name = "Tales of Symphonia - Chronicles - Dawn of the New World HD (USA)"
+kind = "retail"
+source = "unverified"
+content_id = "UP0700-NPUB31194_00-TOSRATATOSKHDD01"
+size = 4081356672
+sha1 = "1037dffc745cdd957aad5aacee2e8f0b4a4cbc3c"
+
+[[release]]
+id = "ps3-eu"
+platform = "playstation3"
+region = "Europe"
+title = "Tales of Symphonia: Chronicles - Dawn of the New World HD"
+status = "planned"
+cpu = "Cell PPU"
+
+[[release.dump]]
+name = "Tales of Symphonia - Chronicles - Dawn of the New World HD (Europe)"
+kind = "retail"
+source = "unverified"
+content_id = "EP0700-NPEB01388_00-TOSRATATOSKHDD01"
+size = 4081356640
+sha1 = "62205995799610ad5cc062fe233b9cfee66071a3"
