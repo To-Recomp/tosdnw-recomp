@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Boot harness (development tool): loads an extracted Wii game's main.dol into emulated MEM1, prepares the Wii low memory, calls
+// the entry point and stops after N seconds with a watchdog report.
+//
+//   tosdnw_boot <extracted-game-dir> [seconds]
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "gcrecomp/gp/gp.h"
+#include "gcrecomp/hw/gc_hw.h"
+#include "gcrecomp/hw/hollywood.h"
+#include "gcrecomp/ios.h"
+#include "gcrecomp/runtime.h"
+#include "recomp_funcs.h"
+
+void register_recompiled_functions(gcrecomp::FuncTable& table);
+
+using namespace gcrecomp;
+
+static uint32_t be32(const uint8_t* p) { return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) | (uint32_t(p[2]) << 8) | p[3]; }
+
+static bool read_file(const std::string& path, std::vector<uint8_t>& out) {
+  std::ifstream in(path, std::ios::binary);
+  if (!in) return false;
+  out.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+  return true;
+}
+
+// Copies the DOL's sections into emulated RAM. The BSS range spans sections that hold data, so it is cleared first.
+static bool load_dol(const std::vector<uint8_t>& dol, uint32_t& entry) {
+  if (dol.size() < 0x100) return false;
+  entry = be32(&dol[0xE0]);
+  const uint32_t bss_addr = be32(&dol[0xD8]), bss_size = be32(&dol[0xDC]);
+  if (bss_size) std::memset(g_mem.translate(bss_addr), 0, bss_size);
+  for (int i = 0; i < 18; ++i) {
+    const uint32_t off = be32(&dol[4 * i]), addr = be32(&dol[0x48 + 4 * i]), size = be32(&dol[0x90 + 4 * i]);
+    if (!size) continue;
+    if (off + size > dol.size()) return false;
+    std::memcpy(g_mem.translate(addr), &dol[off], size);
+  }
+  return true;
+}
+
+int main(int argc, char** argv) {
+  if (argc < 2) {
+    std::fprintf(stderr, "usage: %s <extracted-game-dir> [seconds]\n", argv[0]);
+    return 2;
+  }
+  const std::string game = argv[1];
+  const int seconds = argc > 2 ? std::atoi(argv[2]) : 20;
+
+  std::vector<uint8_t> boot_bin, dol;
+  if (!read_file(game + "/sys/boot.bin", boot_bin) || boot_bin.size() < 0x440 || !read_file(game + "/sys/main.dol", dol)) {
+    std::fprintf(stderr, "%s is not an extracted Wii game (sys/boot.bin, sys/main.dol)\n", game.c_str());
+    return 1;
+  }
+  if (!runtime_init(hw::WII_MEM2_SIZE)) return 1;
+  GameConfig config;
+  std::memcpy(config.game_id, boot_bin.data(), 4);
+  std::memcpy(config.company_code, boot_bin.data() + 4, 2);
+  config.disc_number = boot_bin[6];
+  config.disc_version = boot_bin[7];
+  config.console_type = hw::OS_CONSOLE_WII_RETAIL;
+  config.mem2_size = hw::WII_MEM2_SIZE;
+  config.fst_max_size = be32(&boot_bin[0x42C]);
+  config.arena_lo = 0;
+  init_low_memory(&g_mem, config);
+  set_game_root(game + "/files");
+  hollywood::init();
+  ios::register_default_devices(game, game + "/../nand");
+  ios::install_boot_data(&g_mem);
+
+  uint32_t entry = 0;
+  if (!load_dol(dol, entry)) {
+    std::fprintf(stderr, "cannot load %s/sys/main.dol\n", game.c_str());
+    return 1;
+  }
+  register_recompiled_functions(g_func_table);
+
+  gp::Config gp_config;
+  gp_config.screenshot_dir = std::getenv("TOSDNW_SCREENSHOT_DIR");
+  if (const char* shots = std::getenv("TOSDNW_MAX_SHOTS")) gp_config.max_screenshots = std::atoi(shots);
+  const bool graphics = gp::init(gp_config);
+  if (!graphics) std::fprintf(stderr, "[boot] no graphics: running without a window\n");
+  g_retrace_hook = [] {
+    if (!gp::pump_events()) std::_Exit(0);
+  };
+
+  std::atomic<bool> done{false};
+  std::thread watchdog([&] {
+    uint64_t last_seq = 0;
+    for (int t = 0; t < seconds * 10 && !done; ++t) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      if (t % 50 == 49) {
+        uint32_t addr = 0, lr = 0;
+        const uint64_t seq = last_dispatch(&addr, &lr);
+        std::fprintf(stderr, "[watchdog] %llu dispatches (%s), last entered 0x%08X from 0x%08X\n", (unsigned long long)seq,
+                     seq == last_seq ? "stalled" : "moving", addr, lr);
+        last_seq = seq;
+      }
+    }
+    if (!done) {
+      uint32_t addr = 0, lr = 0;
+      last_dispatch(&addr, &lr);
+      std::fprintf(stderr, "[watchdog] stopping after %d s; last dispatch 0x%08X from 0x%08X, r1=0x%08X lr=0x%08X\n", seconds, addr, lr,
+                   g_ctx.r[1], g_ctx.lr);
+      std::fprintf(stderr, "[watchdog] pc-less registers: r3=%08X r4=%08X r5=%08X r29=%08X r30=%08X r31=%08X\n", g_ctx.r[3], g_ctx.r[4], g_ctx.r[5],
+                   g_ctx.r[29], g_ctx.r[30], g_ctx.r[31]);
+      if (const char* dump = std::getenv("TOSDNW_DUMP")) {  // TOSDNW_DUMP=0xADDR: 0x80 bytes of guest memory
+        const uint32_t a = uint32_t(std::strtoul(dump, nullptr, 0));
+        for (uint32_t i = 0; i < 0x80; i += 16)
+          std::fprintf(stderr, "[dump] %08X: %08X %08X %08X %08X\n", a + i, g_mem.read32(a + i), g_mem.read32(a + i + 4), g_mem.read32(a + i + 8), g_mem.read32(a + i + 12));
+      }
+      hle_dump(30);
+      std::_Exit(3);
+    }
+  });
+
+  std::fprintf(stderr, "[boot] entering 0x%08X\n", entry);
+  g_func_table.call(entry, &g_ctx, &g_mem);
+  done = true;
+  watchdog.join();
+  std::fprintf(stderr, "[boot] entry point returned\n");
+  runtime_shutdown();
+  return 0;
+}

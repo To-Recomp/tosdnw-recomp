@@ -4,12 +4,16 @@ to-recomp/tosdnw-recomp
 
 Static recompilation of Tales of Symphonia: Dawn of the New World (*Ratatosk no Kishi*): Wii (USA, Europe, Japan rev 0 and 1) and PlayStation 3 HD (USA, Europe). One repository, one release per platform and region. Known dumps and their status: `dumps.toml`. Findings and order of work: `docs/platforms.md`. Decisions: `docs/adr/`.
 
-Status: M0, analysis. The USA executable is recompiled to C++ (8 445 functions) and passes a syntax check; nothing links or runs yet because `gcrecomp` has no MEM2 (`docs/platforms.md`).
+Status: M1, bring-up of the USA build. The executable is recompiled to C++ (8 468 functions), links against `gcrecomp` (branch `wii-mem2`: MEM2, IPC, an IOS) and boots through OS, IOS, disc and heap initialisation before it stops in the home-button-menu setup; nothing is drawn yet (`docs/platforms.md`).
 
 ## Tools
 
 - `tools/dump_identify.py dumps.toml <file-or-folder>...`: reads the clear header of a Wii image (RVZ, WIA, ISO), the folder of an extracted Wii game, or a PS3 PKG, and matches it against `dumps.toml`. Read-only, never decrypts. `python3 -m pytest tests`.
 - `scripts/regen.sh [--game DIR] [--check]`: builds `gcrecomp_recompiler` (sibling `gcrecomp/`, build dir under `/var/tmp`) and generates the C++ from `DIR/sys/main.dol` into the git-ignored `generated/<gameid>/`; `--check` syntax-checks every file.
+
+- `scripts/build-symbols.sh`: `symbols/rt4eaf.csv` from the `tools/sdk-identify` result and the hand names.
+- `scripts/add-unresolved.sh LOG`: adds the addresses of a run's "Unresolved call" lines to `symbols/rt4eaf.extra_funcs.txt`.
+- `src/main.cpp` (`tosdnw_boot`, CMake target; build under `/var/tmp`): loads an extracted game and runs it for N seconds with a watchdog. `GCRECOMP_IPC_TRACE=1` and `GCRECOMP_IOS_TRACE=1` log the IPC registers and the IOS requests, `TOSDNW_DUMP=0xADDR` dumps guest memory at the end, `TOSDNW_SCREENSHOT_DIR` saves frames.
 
 ## Providing your game
 

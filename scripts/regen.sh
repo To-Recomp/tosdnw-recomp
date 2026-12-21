@@ -37,7 +37,7 @@ cmake -S "$gcrecomp" -B /var/tmp/gcrecomp-build -G Ninja -DCMAKE_BUILD_TYPE=Rele
 nice -n 19 cmake --build /var/tmp/gcrecomp-build --target gcrecomp_recompiler -j4
 
 rm -rf "$out"
-/var/tmp/gcrecomp-build/gcrecomp_recompiler "$dol" "${args[@]}" --output "$out" --project tosdnw
+/var/tmp/gcrecomp-build/gcrecomp_recompiler "$dol" "${args[@]}" --discover-pointers "${DISCOVER:-aggressive}" --output "$out" --project tosdnw
 echo "[regen] $(ls "$out" | wc -l) files, $(du -sh "$out" | cut -f1) in $out"
 
 if [ "$check" = 1 ]; then

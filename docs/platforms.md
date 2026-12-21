@@ -43,12 +43,33 @@ What the generator did not translate (counted in the output):
 
 No symbol file exists yet, so the generated code names no SDK function and no `lookup_os_func` replacement is bound: the Revolution OS, DVD, VI and GX code would be recompiled as the game's own and run against emulated hardware registers.
 
-## Blocker found: MEM2
+## Wii USA: boot state (`tosdnw_boot`, headless-capable harness in `src/main.cpp`)
 
-The generated code builds MEM2 addresses (`lis` with `0x9000` to `0x9340`: 26 uses of `0x90000000`, several of `0x93000000` and `0x93400000`, the top of MEM2). `gcrecomp`'s `Memory` maps only `0x80000000`/`0xC0000000` mirrors of one RAM block (`src/runtime/memory.cpp`), so every MEM2 access would fault. Needed in `gcrecomp` before anything runs: a second 64 MB region at `0x90000000` (and its uncached mirror `0xD0000000`), a Wii `GameConfig` (console type, MEM2 arena bounds in low memory), and Revolution OS names bound by a symbol file (`tools/sdk-identify` with Revolution decompilation maps).
+Done in `gcrecomp` (branch `wii-mem2`; tests `memory_mem2_test`, `ios_test`, 41 of 41 pass):
+- **MEM2**: one host span with MEM1 at offset 0 and MEM2 at `0x10000000`, the Wii's own physical map: cached `0x90000000`, uncached `0xD0000000`; `GameConfig.mem2_size` writes the Wii low memory (MEM1/MEM2 sizes and arenas, IOS heap, clocks 729/243 MHz).
+- **Hollywood IPC and an IOS**: the game's own SDK code runs unchanged against `PPCMSG/PPCCTRL/ARMMSG` and `HW_PPCIRQFLAG/MASK` (both at `0xCD000000` and `0xCD800000`); requests are decoded from MEM2 and run against devices: `/dev/di` (serves the extracted disc through its FST, so the SDK's DVD code runs natively), `/dev/es`, `/dev/fs` plus NAND files on a host folder with a generated `SYSCONF`, `/dev/stm/*`, and a Bluetooth controller that never pairs. The scheduler takes a device interrupt so the IPC handler runs when every thread is blocked.
+- `0xCD00xxxx` mirrors of VI, PI, DSP, SI, EXI and AI fold onto `0xCC00xxxx`.
+- Wii Remote library HLE by name: `WUDInit`, `WPADInit`, `KPADInit` do nothing; `KPADRead` returns 0 samples; `WPADProbe` reports no controller.
+
+Symbols (`symbols/rt4eaf.csv`, 297 names): `tools/sdk-identify` with Twilight Princess, Wind Waker (both PAL GameCube, decomp symbols) and the Tales of Symphonia French names as references (395 named, references agree on 152 of 155 shared addresses, layout pairings dropped), plus 12 hand names with their evidence in `symbols/rt4eaf.manual.csv`. `scripts/build-symbols.sh` merges them and removes the `DVD*` names: the GameCube runtime replaces those with host code that cannot serve a Wii (the SDK's DVD layer talks to `/dev/di`).
+
+What the USA build does today (headless run, 30 s): `_start`, OS and exception tables, IPC to `/dev/stm/*`, `/dev/es` (title id, data directory), `SYSCONF` read through `/dev/fs`, `/dev/di` opened, GX initialised, the 14 interrupt handlers registered, the memory manager creates its five heaps (MEM1 18.7 MB, MEM2 3 + 18 + 30 + 3.8 MB) and allocates, the home-button-menu archive `HomeButton2/homeBtn_ENG.arc` is read from the disc through `/dev/di` at its FST offset.
+
+It then stops: `HBMInit` (`0x801AA348`) receives the pointer `0x7CDE5748`, which is not memory, and its allocator callback loop spins. Not yet known whether the pointer is an emulation fault (a wrong value read back from a device, an instruction the generator did not translate) or a name bound to a replacement that does not fit; all heap allocations before it succeed. The screen stays black (3 frames presented).
+
+Not tested: everything after `HBMInit`: video output, audio (the Wii AX microcode differs from the GameCube one `gcrecomp` emulates), input (no Wii Remote path yet), saves, THP movies, the other three releases.
+
+## Next steps, in order
+
+1. Find where `0x7CDE5748` comes from (`func_80087458` builds the `HBMDataInfo` at `0x800875E0`; `scripts/regen.sh` with the recompiler's `--trace` shows the call order).
+2. Name the thread, message, mutex and alarm functions the game uses that `identify` did not find (`OSCreateThread`, `OSInitMessageQueue`, ...), by hand with `strxref.py` / `sdaxref.py` evidence, so the scheduler HLE serves them.
+3. `symbols/rt4eaf.extra_funcs.txt` from the unresolved calls of each run (`scripts/add-unresolved.sh`).
+4. First frames: check the GP output against Dolphin, then the Wii AX audio.
+5. Input: a `KPADRead` that fills `KPADStatus` from the keyboard and gamepads (the `KPADRead` address is not named yet), then rumble and the pointer.
+6. NAND save data, THP movies, then the Europe and Japan builds (`scripts/port-symbols.py` of `tos-recomp` is the model for carrying the names over).
 
 ## Not tested
 
-- Linking, booting or running the generated code. Other releases: code generated for none (only function discovery counts above).
+- Anything past `HBMInit` on the USA build. Other releases: code generated for none (only function discovery counts above).
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.

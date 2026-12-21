@@ -1,0 +1,24 @@
+# Hand names with evidence, addr,name. They override what tools/sdk-identify finds.
+# mfmsr; rlwinm r4,r3,0,17,15 (EE off); mtmsr; extrwi r3,r3,1,16 (the old EE); blr
+0x8011F2A0,OSDisableInterrupts
+# mfmsr; ori r4,r3,0x8000 (EE on); mtmsr; extrwi r3,r3,1,16; blr
+0x8011F2B4,OSEnableInterrupts
+# lwz r5,-0x74e8(r13); slwi r0,r3,2; lwzx r3,r5,r0 (old); stwx r4,r5,r0; blr
+0x8011F2EC,__OSSetInterruptHandler
+# lwz r31,-0x74c8(r13); addi r0,r31,-1; stw (the scheduler count), returns the old value
+0x801220C4,OSEnableScheduler
+# OSDisableInterrupts; SelectThread(1); OSRestoreInterrupts
+0x801225E8,OSYieldThread
+# MSL memmove: cmplw r4,r3; forward lbzu/stbu loop, or backward from the end when the source is below the destination
+0x80004338,memmove
+# wrapper that calls the fill routine at 0x80004388 (word-wise fill, r4 = byte, r5 = count) and returns r3
+0x8000443C,memset
+# GX: writes 8 words to the write-gather pipe (flush), sets the done flag [r13-0x7068] to 0 then sleeps on the queue at
+# r13-0x7070 until the PE-finish interrupt handler (registered for OS interrupt 19) sets it
+0x8013D418,GXDrawDone
+# WUD: starts the Bluetooth stack (BTE), then loops sleeping 2000 us until it reports ready (0x8017B55C)
+0x8017B4AC,WUDInit
+# prints "WPADInit()\n" (string used only here) and starts WUD
+0x80164440,WPADInit
+# KPAD: calls OSRegisterVersion with the KPAD version string at the end (pointer at r13-0x7A58) after resetting the 4 channels
+0x80172D00,KPADInit
