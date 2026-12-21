@@ -25,3 +25,5 @@
 # OSCreateThread(thread, func, arg, stack, size, priority, attr): rejects a priority outside 0..31 (cmpwi r8,0 / r8,0x1f), saves
 # r26.. through __savegpr_26 (0x8014293C); sits right before OSExitThread, which the scheduler HLE already binds
 0x80122624,OSCreateThread
+# if [r13-0x74c4] (a reschedule is wanted) is set: SelectThread(0); returns otherwise
+0x801225D0,__OSReschedule

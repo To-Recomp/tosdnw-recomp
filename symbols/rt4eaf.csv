@@ -116,6 +116,7 @@
 0x801221A4,SetEffectivePriority
 0x80122358,__OSPromoteThread
 0x801223A8,SelectThread
+0x801225D0,__OSReschedule
 0x801225E8,OSYieldThread
 0x80122624,OSCreateThread
 0x80122890,OSExitThread
