@@ -33,3 +33,6 @@
 # OSDisableInterrupts; loop: OSSleepThread(r13-0x7070) while the byte [r13-0x7068] is 0 (set by the PE-finish interrupt handler); the
 # companion GXSetDrawDone at 0x8013D334 writes the draw-done BP command and clears that byte
 0x8013D3CC,GXWaitDrawDone
+# KPADRead(chan, KPADStatus*, count): the stride 0x538 per channel (mulli r0,r3,0x538), 0x10 samples asked by the game at 0x80087B98
+# and 0x800882D4 and the count returned in r3 (bgt after the call); the largest function of the KPAD module
+0x801725D4,KPADRead

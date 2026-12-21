@@ -99,11 +99,32 @@ int main(int argc, char** argv) {
     if (!gp::pump_events()) std::_Exit(0);
   };
 
+  // Test aid: TOSDNW_PRESS="0x100@8,0x800@15" holds pad buttons (GameCube PAD_BUTTON_* bits, mapped to the Wii Remote by the KPAD
+  // replacement) for 300 ms at the given seconds after the start.
+  struct Press { uint16_t bits; int at_ms; };
+  std::vector<Press> presses;
+  if (const char* e = std::getenv("TOSDNW_PRESS")) {
+    while (*e) {
+      char* end = nullptr;
+      const unsigned long bits = std::strtoul(e, &end, 0);
+      if (*end != '@') break;
+      const double sec = std::strtod(end + 1, &end);
+      presses.push_back({uint16_t(bits), int(sec * 1000)});
+      e = *end == ',' ? end + 1 : end;
+      if (*end != ',') break;
+    }
+  }
   std::atomic<bool> done{false};
   std::thread watchdog([&] {
     uint64_t last_seq = 0;
     for (int t = 0; t < seconds * 10 && !done; ++t) {
       std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      {
+        uint16_t held = 0;
+        for (const Press& p : presses)
+          if (t * 100 >= p.at_ms && t * 100 < p.at_ms + 300) held |= p.bits;
+        g_pad[0].buttons = held;
+      }
       if (t % 50 == 49) {
         uint32_t addr = 0, lr = 0;
         const uint64_t seq = last_dispatch(&addr, &lr);
