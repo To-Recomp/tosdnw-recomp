@@ -1,0 +1,156 @@
+# Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md); times are wall seconds from the start of the run.
+# From the opening movie to Emil's room and the field menu (USA, one run on a host with a load average of about 20 reached
+# the room at about 633 s; the cutscenes are paced by the game, so a slower or faster host moves it):
+#   title-menu.txt up to the A that confirms NEW GAME (119 s), then A (the clear data text), D then A (No to "Load clear data from
+#   Tales of Symphonia for the Nintendo GameCube?"), then A every 10 s through the narrated intro and the cutscenes (47 presses).
+# In the room: the left stick walks (up, left, down, right), A, then + (S) opens the field menu, D moves the cursor, A opens
+# Equip, B backs out twice, then Z (the - button) and the Wii 1 / 2 buttons (X, Y) and the Nunchuk Z / C (R, L) are tried.
+# Timeline of the run that was checked against the sound archive (scripts: the field menu effects, see docs/platforms.md):
+# + at 647 s, D at 651 s, A at 655 s, B at 659 s and 663 s.
+wait-seconds 70
+press S
+wait-seconds 25
+press A+B hold=200
+wait-seconds 16
+press D hold=8
+wait-seconds 4
+press U hold=8
+wait-seconds 4
+press A hold=8
+wait-seconds 8
+press A hold=8
+wait-seconds 8
+press D hold=8
+wait-seconds 4
+press A hold=8
+wait-seconds 14
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+press A hold=8
+wait-seconds 10
+stick up hold=90
+wait-seconds 4
+stick left hold=90
+wait-seconds 4
+stick down hold=120
+wait-seconds 4
+stick right hold=120
+wait-seconds 4
+stick up hold=60
+wait-seconds 4
+press A hold=8
+wait-seconds 4
+press S hold=8
+wait-seconds 4
+press D hold=8
+wait-seconds 4
+press A hold=8
+wait-seconds 4
+press B hold=8
+wait-seconds 4
+press B hold=8
+wait-seconds 4
+press Z hold=8
+wait-seconds 4
+press X hold=8
+wait-seconds 4
+press B hold=8
+wait-seconds 4
+press Y hold=8
+wait-seconds 4
+press B hold=8
+wait-seconds 4
+press R hold=8
+wait-seconds 4
+press L hold=8
+wait-seconds 4
