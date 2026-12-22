@@ -20,6 +20,9 @@
 0x8017B4AC,WUDInit
 # prints "WPADInit()\n" (string used only here) and starts WUD
 0x80164440,WPADInit
+# WPADProbe(chan, u32* type): disables interrupts, reads the channel's entry of the WPAD table (0x8050C710 + chan*4), returns -1 (no controller) unless it is connected;
+# the game's pad reader (0x80087B58, 0x800882xx) drops the KPAD sample when it returns anything but 0, which kept the title screen from seeing A and B
+0x801659C0,WPADProbe
 # KPAD: calls OSRegisterVersion with the KPAD version string at the end (pointer at r13-0x7A58) after resetting the 4 channels
 0x80172D00,KPADInit
 # OSCreateThread(thread, func, arg, stack, size, priority, attr): rejects a priority outside 0..31 (cmpwi r8,0 / r8,0x1f), saves
