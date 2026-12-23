@@ -1,0 +1,66 @@
+# Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md). USA release, speed 1 throughout.
+# From the title screen to the first fight of the game (the bear in Lake Sinoa's dry lakebed), by LOADing a save made at
+# Luin's inn. Needs that save in the NAND the harness uses (extracted/nand/title/00010000/52543445/data/01.dat).
+#
+# Making the save (done once by hand, with `speed 4` and TOS_SCRIPT_FOLLOW=file to append commands after looking at a `shot`;
+# the controls are relative to each screen's fixed camera, so every move was checked on a screenshot):
+#   new-game-field-menu.txt reaches Emil's room (NEW GAME, "No" to the GameCube clear data, the intro, A to talk). Then:
+#   the right door ("A Exit" shows in front of it; A), Flora's scene (A about 12 times), the south exit of her room (down+right,
+#   right, down: "A Exit"; A), the street (do not press A in front of the house door: it goes back in), down and left: the howl
+#   scene (A twice), down and left along the street over the long bridge to the cobbled plaza, down the left side to the
+#   signboard, up the wooden bridge to the fountain: the two thugs' scene (A through it, it takes the first answer), back down
+#   to the plaza: the tall man below the statue is Richter, A talks (A about 14 times), up the long bridge to the street, east
+#   to the bridge: the Town Watchman scene (A about 20 times). The inn is the door under the INN sign (A in front of it); the
+#   save point is the green lotus right of the counter: stand on it (an "Information" text comes up), A, A, slot 01, Yes.
+#
+# Walking distances depend on the speed factor (seen: the same hold walked about four times as far at speed 4 as at speed 1), so the
+# holds below are for speed 1.
+#
+#   title: skip the movie (S at 70 s), "Press A and B"; the cursor starts on LOAD when a save exists (the menu wraps round), so A.
+#   Load menu: slot 01 (U, the cursor starts on 02), "Load data?" Yes. Emil stands on the save point of the inn.
+#   inn -> street -> east bridge ("A To Field") -> world map: U opens the location list, U picks Lake Sinoa Cave, A, A (Go).
+#   the fight starts after a short scene; A attacks, and is pressed every 1.5 s for 100 s (a scene follows the first fight).
+wait-seconds 70
+press S
+wait-seconds 25
+press A+B hold=200
+wait-seconds 16
+shot title-load
+press A hold=8
+wait-seconds 6
+shot load-menu
+press U hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 3
+shot load-confirm
+press A hold=8
+wait-seconds 16
+shot inn
+stick down hold=150
+wait-seconds 4
+press A hold=8
+wait-seconds 10
+shot street
+stick down+right hold=150
+wait-seconds 2
+stick right hold=300
+wait-seconds 2
+stick up+right hold=300
+wait-seconds 3
+shot bridge
+press A hold=8
+wait-seconds 8
+shot map
+press U hold=8
+wait-seconds 3
+press U hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 4
+shot cave-prompt
+press A hold=8
+wait-seconds 10
+shot cave
+press-until-file no-such-file A every=90 timeout=100
+shot after-fight

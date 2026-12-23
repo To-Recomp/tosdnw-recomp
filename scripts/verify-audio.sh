@@ -50,12 +50,12 @@ for i in "${!games[@]}"; do
   if [ "$win" = 1 ]; then
     out="$work/win-title_$name"
     "$here/scripts/windows-run.sh" --game "$game" --exe "$winwork/build-$(release_of "$game")/tosdnw_boot.exe" --secs "$secs" \
-      --options 'GCRECOMP_AUDIO_TRACE=1;TOSDNW_PRESS=0x1000@70,0x1000@75' --out "$out" >&2 || { echo "== $name: the Windows run failed"; status=1; continue; }
+      --options 'GCRECOMP_AUDIO_STATS=1;TOSDNW_PRESS=0x1000@70,0x1000@75' --out "$out" >&2 || { echo "== $name: the Windows run failed"; status=1; continue; }
     cp "$out/audio.wav" "$wav"; cat "$out/game.log" "$out/game.err.log" >"$log"
     echo "== $name (Windows): $(sed -n 's/^cpu: //p' "$out/machine.txt" | tr -d '\r'), bad addresses $(grep -c 'Bad address' "$log"), stalls $(grep -c '(stalled)' "$log")"
   else
     build="${builds[$i]}"
-    GCRECOMP_AUDIO_TRACE=1 GCRECOMP_AUDIO=null GCRECOMP_DUMP_AUDIO="$wav" TOSDNW_PRESS="0x1000@70,0x1000@75" \
+    GCRECOMP_AUDIO_STATS=1 GCRECOMP_AUDIO=null GCRECOMP_DUMP_AUDIO="$wav" TOSDNW_PRESS="0x1000@70,0x1000@75" \
       timeout $((secs + 70)) "$build/tosdnw_boot" "$game" "$secs" >"$log" 2>&1
     echo "== $name: load $(cut -d' ' -f1 /proc/loadavg)"
   fi
