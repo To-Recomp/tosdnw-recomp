@@ -7,6 +7,7 @@
 # Equip, B backs out twice, then Z (the - button) and the Wii 1 / 2 buttons (X, Y) and the Nunchuk Z / C (R, L) are tried.
 # Timeline of the run that was checked against the sound archive (scripts: the field menu effects, see docs/platforms.md):
 # + at 647 s, D at 651 s, A at 655 s, B at 659 s and 663 s.
+# `shot` commands (room, field-menu, field-equip) write screenshots when the harness has a screenshot directory (windows-run.sh --shots 1).
 wait-seconds 70
 press S
 wait-seconds 25
@@ -118,6 +119,7 @@ press A hold=8
 wait-seconds 10
 press A hold=8
 wait-seconds 10
+shot room
 stick up hold=90
 wait-seconds 4
 stick left hold=90
@@ -132,10 +134,12 @@ press A hold=8
 wait-seconds 4
 press S hold=8
 wait-seconds 4
+shot field-menu
 press D hold=8
 wait-seconds 4
 press A hold=8
 wait-seconds 4
+shot field-equip
 press B hold=8
 wait-seconds 4
 press B hold=8

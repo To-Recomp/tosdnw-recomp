@@ -11,18 +11,21 @@
 # correlation of at least 0.7 (the title music plays over them, which is why the bar is not higher). The run must be clean
 # (no "Bad address", no watchdog stall). Needs numpy.
 #
+# --windows: the games run on the Windows machine (scripts/windows-run.sh, builds of scripts/build-windows.sh in --winwork,
+# default /var/tmp/tosdnw-win) and the same checks judge the audio they wrote there; --build is not needed.
+#
 # Known limits: three effects of one menu; a voice resampled by AX is not found (pitch-shifted waves do not correlate); the
 # effect's volume and pan have no reference.
 set -u
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"
-secs=125; work=/var/tmp/tosdnw-verify
+secs=125; work=/var/tmp/tosdnw-verify; win=0; winwork=/var/tmp/tosdnw-win
 games=(); builds=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --game) games+=("$2"); shift 2 ;; --build) builds+=("$2"); shift 2 ;; --secs) secs="$2"; shift 2 ;;
-    --workdir) work="$2"; shift 2 ;;
+    --workdir) work="$2"; shift 2 ;; --windows) win=1; shift ;; --winwork) winwork="$2"; shift 2 ;;
     -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
@@ -32,17 +35,28 @@ if [ ${#games[@]} -eq 0 ]; then
   builds=(/var/tmp/tosdnw-build /var/tmp/tosdnw-build-rt4paf /var/tmp/tosdnw-build-rt4jaf /var/tmp/tosdnw-build-rt4jaf1)
   for i in "${!games[@]}"; do games[$i]="$here/extracted/${games[$i]}"; done
 fi
-[ ${#games[@]} -eq ${#builds[@]} ] || { echo "give one --build per --game" >&2; exit 2; }
+[ "$win" = 1 ] || [ ${#games[@]} -eq ${#builds[@]} ] || { echo "give one --build per --game" >&2; exit 2; }
 mkdir -p "$work"
+release_of() { case "$(basename "$1")" in wii-us) echo rt4eaf ;; wii-eu) echo rt4paf ;; wii-jp0) echo rt4jaf ;; wii-jp1) echo rt4jaf1 ;; *) echo "unknown game $1" >&2; return 1 ;; esac; }
 
 status=0
 for i in "${!games[@]}"; do
-  game="${games[$i]}"; build="${builds[$i]}"; name="$(basename "$game")"
+  game="${games[$i]}"; name="$(basename "$game")"
   wav="$work/sfx_$name.wav"; log="$work/sfx_$name.log"
-  GCRECOMP_AX_TRACE=1 GCRECOMP_AUDIO=null GCRECOMP_DUMP_AUDIO="$wav" TOS_SCRIPT=@"$here/scripts/input/title-menu.txt" \
-    timeout $((secs + 70)) "$build/tosdnw_boot" "$game" "$secs" >"$log" 2>&1
+  if [ "$win" = 1 ]; then
+    out="$work/win-sfx_$name"
+    "$here/scripts/windows-run.sh" --game "$game" --exe "$winwork/build-$(release_of "$game")/tosdnw_boot.exe" --secs "$secs" \
+      --options 'GCRECOMP_AX_TRACE=1' --script "$here/scripts/input/title-menu.txt" --out "$out" >&2 || { echo "== $name: the Windows run failed"; status=1; continue; }
+    cp "$out/audio.wav" "$wav"; cat "$out/game.log" "$out/game.err.log" >"$log"
+    where="Windows, $(sed -n 's/^cpu: //p' "$out/machine.txt" | tr -d '\r')"
+  else
+    build="${builds[$i]}"
+    GCRECOMP_AX_TRACE=1 GCRECOMP_AUDIO=null GCRECOMP_DUMP_AUDIO="$wav" TOS_SCRIPT=@"$here/scripts/input/title-menu.txt" \
+      timeout $((secs + 70)) "$build/tosdnw_boot" "$game" "$secs" >"$log" 2>&1
+    where="load $(cut -d' ' -f1 /proc/loadavg)"
+  fi
   bad=$(grep -c "Bad address" "$log"); stalled=$(grep -c "(stalled)" "$log")
-  echo "== $name: load $(cut -d' ' -f1 /proc/loadavg), bad addresses $bad, stalls $stalled, voices started $(grep -c 'voice pb' "$log")"
+  echo "== $name: $where, bad addresses $bad, stalls $stalled, voices started $(grep -c 'voice pb' "$log")"
   if [ "$bad" != 0 ] || [ "$stalled" != 0 ]; then echo "   the run was not clean: $log"; status=1; continue; fi
   archive=$(ls "$game"/files/Sound/*.brsar | head -1)  # ToSM.brsar, TOSM.brsar in the EU release
   for check in "110.8 112.6 g0:rwsd0:w0" "114.8 116.6 g0:rwsd0:w0" "118.8 120.6 g0:rwsd0:w1"; do
