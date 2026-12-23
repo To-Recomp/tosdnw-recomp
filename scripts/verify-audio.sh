@@ -9,7 +9,8 @@
 # Each release boots for --secs (default 150) with the audio dumped to a WAV (GCRECOMP_DUMP_AUDIO). Start is pressed
 # at 70 s and 75 s, which skips the movie wherever the host's speed puts it, so the title music plays from about 80 s.
 # The windows from --from to --to (default 85-115, one loop of the 42 s track) are compared with
-# Sound/stream/MUS_TOSM_S001.brstm by gcrecomp/tools/audio-match.py. The audio is judged only if the run itself was
+# Sound/stream/MUS_TOSM_S001.brstm by gcrecomp/tools/audio-match.py, and the opening movie (seconds 33-69) with its own
+# track Movie/op.thp (at least 80 % of the 1 s windows). The audio is judged only if the run itself was
 # clean: no "Bad address", no watchdog stall.
 #
 # The host should be quiet: under load the guest runs late and the windows drift. The load average is printed.
@@ -62,6 +63,10 @@ for i in "${!games[@]}"; do
   echo "   bad addresses $bad, stalls $stalled"
   if [ "$bad" != 0 ] || [ "$stalled" != 0 ]; then echo "   the run was not clean: $log"; status=1; continue; fi
   python3 "$gcrecomp/tools/audio-match.py" "$wav" "$game/files/Sound/stream/MUS_TOSM_S001.brstm" \
-    --from "$from" --to "$to" --require-match 0.9 | grep -v "differs until\|below" || status=1
+    --from "$from" --to "$to" --require-match 0.9 | grep -v "differs until\|below"; [ "${PIPESTATUS[0]}" = 0 ] || status=1
+  # The opening movie (about 32-70 s into the run) against its own sound track.
+  echo "   opening movie:"
+  python3 "$gcrecomp/tools/audio-match.py" "$wav" "$game/files/Movie/op.thp" --from 33 --to 69 --require-match 0.8 2>&1 \
+    | grep -v "differs until\|below\|adpcm_thp\|Decoding error" | tail -n 3 | sed 's/^/   /' ; [ "${PIPESTATUS[0]}" = 0 ] || status=1
 done
 exit $status
