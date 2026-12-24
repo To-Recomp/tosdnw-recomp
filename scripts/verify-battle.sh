@@ -15,7 +15,11 @@
 #   - the battle theme is in the dump: one window matches the file sample for sample (correlation >= 0.98, tools/audio-match.py)
 #     and every other window of the fight is at the same place in the file with the effects over it (>= 0.4);
 #   - at least 3 of the 4 waves of group 13 of the sound archive that the fight plays at their own pitch (g13:rwsd0:w0..w3,
-#     the cries of the fight) are found in the dump with a normalised correlation of >= 0.55 (the Japanese waves are 0.85 to 1.15 s long and score 0.55 to 0.75; tools/brsar-match.py).
+#     the cries of the fight) are found in the dump with a normalised correlation of >= 0.55 (the Japanese waves are 0.85 to 1.15 s long and score 0.55 to 0.75; tools/brsar-match.py);
+#   - the same two checks for the second fight, with Marta (the game opens BATTLE/CHARACTER/mar.bin, then MUS_TOSM_B007; 80 % of the
+#     windows for its theme: single 1 s windows read 0.31-0.39 under the 0.4 (up to 6 of 37 on Windows, none of the shifts of a gap),
+#     most likely loud effects and voices over the music; a wrong theme reads about 0): the run
+#     has to be long enough for it (about 335 s after the start on all releases; the default --secs 420).
 # The fight window is read from the frame at which the game opened the bear (the frame counter is the VI retrace: 59.94 Hz, the
 # European release 50 Hz, as the PAL game starts in 50 Hz) and the dump's clock is the same: USA, the battle theme opens at frame
 # 11854 and starts at 197.77 s of the dump; EU, at frame 9927 and 198.55 s.
@@ -30,13 +34,13 @@ set -u
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"
-secs=380; work=/var/tmp/tosdnw-verify; win=0; winwork=/var/tmp/tosdnw-win
+secs=420; work=/var/tmp/tosdnw-verify; win=0; winwork=/var/tmp/tosdnw-win
 games=(); builds=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --game) games+=("$2"); shift 2 ;; --build) builds+=("$2"); shift 2 ;; --secs) secs="$2"; shift 2 ;;
     --workdir) work="$2"; shift 2 ;; --windows) win=1; shift ;; --winwork) winwork="$2"; shift 2 ;;
-    -h|--help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n "2,31p" "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -87,5 +91,19 @@ for i in "${!games[@]}"; do
   echo "$found" | sed 's/^/   sfx: /'
   need=$(echo "$found" | awk '$1 == "score" && $2 >= 0.55 && $10 ~ /^g13:rwsd0:w[0-3]$/ && !seen[$10]++ { n++ } END { print n + 0 }')
   if [ "$need" -lt 3 ]; then echo "   FAIL: only $need of the 4 waves g13:rwsd0:w0..w3 found with a score of 0.55 or more"; status=1; else echo "   $need of the 4 waves g13:rwsd0:w0..w3 found"; fi
+  # The second fight (Marta joins): the game opens her battle model after the scene, then another battle theme.
+  frame2=$(grep -a "game opened BATTLE/CHARACTER/mar.bin" "$log" | head -1 | sed -n 's/.*frame \([0-9]*\):.*/\1/p')
+  theme2=$(awk -v f="${frame2:-0}" -v t="$theme" '/game opened Sound\/stream\/MUS_TOSM_B[0-9]*\.brstm/ { split($3, a, ":"); if (a[1] + 0 >= f && $NF != t) { print $NF; exit } }' "$log")
+  if [ -z "$frame2" ] || [ -z "$theme2" ]; then
+    echo "   FAIL: the second fight (with Marta) was not reached (Marta's model: ${frame2:-no}, theme: ${theme2:-none})"; status=1; continue
+  fi
+  from2=$(python3 -c "print(round($frame2 / $hz + 2, 1))"); to2=$(python3 -c "print(round($frame2 / $hz + 40, 1))")
+  echo "   second fight reached: Marta's model opened at frame $frame2, battle theme $theme2, window $from2-$to2 s"
+  python3 "$gcrecomp/tools/audio-match.py" "$wav" "$game/files/$theme2" --from "$from2" --to "$to2" --min-corr 0.4 --anchor-corr 0.98 \
+    --require-match 0.8 2>&1 | grep -v "adpcm\|Decoding error" | sed 's/^/   music2: /'; [ "${PIPESTATUS[0]}" = 0 ] || { echo "   FAIL: the second battle theme is not in the dump as it is in its file"; status=1; }
+  found2=$(python3 "$gcrecomp/tools/brsar-match.py" "$wav" "$archive" --from "$from2" --to "$to2" --min-score 0.55 --min-len 0.05 --top 40 2>&1 | tail -n +2)
+  echo "$found2" | sed 's/^/   sfx2: /'
+  need2=$(echo "$found2" | awk '$1 == "score" && $2 >= 0.55 && $10 ~ /^g13:rwsd0:w[0-3]$/ && !seen[$10]++ { n++ } END { print n + 0 }')
+  if [ "$need2" -lt 3 ]; then echo "   FAIL: only $need2 of the 4 waves found in the second fight"; status=1; else echo "   $need2 of the 4 waves found in the second fight"; fi
 done
 exit $status

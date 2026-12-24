@@ -24,7 +24,7 @@
 #   title: skip the movie (S at 70 s), "Press A and B"; the cursor starts on LOAD when a save exists (the menu wraps round), so A.
 #   Load menu: slot 01 (U, the cursor starts on 02), "Load data?" Yes. Emil stands on the save point of the inn.
 #   inn -> street -> east bridge ("A To Field") -> world map: U opens the location list, U picks Lake Sinoa Cave, A, A (Go).
-#   the fight starts after a short scene; A attacks, and is pressed every 1.5 s for 100 s (a scene follows the first fight).
+#   the fight starts after a short scene; A attacks, and is pressed every 1.5 s for 230 s: it attacks in the first fight, moves the scene with Marta on, and attacks in the second.
 wait-seconds 70
 press S
 wait-seconds 25
@@ -67,5 +67,5 @@ shot cave-prompt
 press A hold=8
 wait-seconds 10
 shot cave
-press-until-file no-such-file A every=90 timeout=100
-shot after-fight
+press-until-file no-such-file A every=90 timeout=230
+shot second-fight

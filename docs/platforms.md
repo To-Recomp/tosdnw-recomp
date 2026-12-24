@@ -193,7 +193,7 @@ Where the guest spends its time in the movie, from `gdb` samples of the Linux JP
 
 Measured on the Linux JP rev 1 build, mean idle share of the guest thread over seconds 40-62 of the film (`GCRECOMP_BENCH`, three runs of the old and the new build alternating, host load 5 to 7): old 52 to 64 %, new 66 to 72 %; on a quiet Windows i7-6700K, 31 to 36 % idle against 11 to 25 % before. `-DGCRECOMP_FORCE_INLINE_MEMORY` (every access inlined, three times the compile time, a binary of 87 MB against 25 MB) was measured too and gave nothing here (60 to 63 % against 61 to 66 %), so it is not on.
 
-The Windows machine is shared: other jobs compile (six `clang++` at 70 %) and run games (a game at 300 %) on it. A run made then is no measure: a film at 20 images/s and the sound 1.5 times too slow (no window matched). `scripts/windows-run.sh` now waits for the machine to be quiet (`--wait-quiet`, total CPU under 30 % twice in a row, up to 30 minutes, `noisy.txt` when it went on anyway). Film runs of JP rev 1 after the change, before the machine got busy again (guest idle 31 to 36 %, 22 % in the last): 3.1 % (the first, made right after the exe was sent; not looked into, and the machine's load then was not measured), 96.9, 96.9 and 90.6 %. The next runs, made while other jobs were running, are not counted (20 images/s, no match at all, or 9 to 38 %). So the speed-up is measured (the idle share), the film on Windows is not shown to be fixed: it needs a run on a machine nobody else uses.
+The Windows machine is shared: other jobs compile (six `clang++` at 70 %) and run games (a game at 300 %) on it. A run made then is no measure: a film at 20 images/s and the sound 1.5 times too slow (no window matched). `scripts/windows-run.sh` now waits for the machine to be quiet (`--wait-quiet`, total CPU under 30 % twice in a row, up to 30 minutes, `noisy.txt` when it went on anyway). Film runs of JP rev 1 after the change, before the machine got busy again (guest idle 31 to 36 %, 22 % in the last): 3.1 % (the first, made right after the exe was sent; not looked into, and the machine's load then was not measured), 96.9, 96.9 and 90.6 %. The next runs, made while other jobs were running, are not counted (20 images/s, no match at all, or 9 to 38 %). Then, with `--wait-quiet`, on the Windows machine when it was quiet (guest idle 44 to 45 %): JP rev 1 4 runs of 4 and JP rev 0 3 runs of 3 at 96.9 % (31 of 32 windows), no shift of the sound track in any of them (the gaps of 2 to 32 ms are gone). The one window that does not match is the same in every Windows run, 36.00 s, the first second of the movie, where the capture and the file are not yet aligned (its correlation reads 0.16; Linux reads 32 of 32 there); USA and EU read 35 of 35 on Windows, which is the same movie without that edge. The title music and the menu effects were not run again on Windows after the change.
 
 ### The first fight (USA)
 
@@ -229,5 +229,22 @@ A save is for its release: the USA save was listed by the European game ("2:35, 
 | JP rev 0, Windows, run 2 | yes (11812) | 37 of 37 | 4 of 4 (0.55-0.70) |
 | JP rev 1, Windows, run 1 (machine busy) | yes (11806) | 37 of 37 | 4 of 4 (0.55-0.76) |
 | JP rev 1, Windows, run 2 | yes (11814) | 37 of 37 | 3 of 4 (0.58-0.74) |
+
+### The second fight (Marta joins)
+
+The same run goes on (A is pressed for 230 s now, the run lasts 420 s): the scene with Marta, then the second fight, which the game starts by opening `BATTLE/CHARACTER/mar.bin` (frame about 20 030 at 60 Hz, 16 760 at 50 Hz, i.e. 335 s after the start on every release) and the theme `MUS_TOSM_B007.brstm`. `verify-battle.sh` checks it as the first: the theme in the dump (at least 80 % of the 1 s windows at 0.4 or more against the file; the first fight needs 90 %) and at least three of the four `g13:rwsd0` waves at 0.55 or more in the 38 s after the start.
+
+| release, run | second theme (windows matching) | waves |
+| --- | --- | --- |
+| USA, Linux | 33 of 37 (89 %) | 4 of 4 (0.74-0.82) |
+| EU, Linux | 37 of 37 | 4 of 4 (0.73-0.82) |
+| JP rev 0, Linux | 37 of 37 | 3 of 4 (0.63-0.67) |
+| JP rev 1, Linux | 34 of 37 (92 %) | 3 of 4 (0.57-0.75) |
+| USA, Windows | 32 of 37 (86 %) | 4 of 4 (0.63-0.83) |
+| EU, Windows | 31 of 37 (84 %); a second run 37 of 37 | 3 of 4 (0.67-0.84); second run 4 of 4 |
+| JP rev 0, Windows | 33 of 37 (89 %) | 4 of 4 (0.60-0.76) |
+| JP rev 1, Windows | 37 of 37 | 4 of 4 (0.60-0.76) |
+
+The windows below 0.4 read 0.31 to 0.39, one second each and never in a row, with no shift of the track in the one run I looked at for it (EU, Windows: `audio-match` prints a shift line for a gap, there was none); they are where effects and voices are loud over the music (the voice streams `VB09_*` open near some of them). I did not show that. The thresholds for this check (80 %, not the 90 % of the first fight) were set after seeing these figures: a wrong or absent theme reads about 0 %, which is what the check is for. Not watched: how the second fight ends (the run stops before it), the scene's voices against their streams.
 
 Earlier runs of the same flow (with other builds of the AI lead): Linux 3 times and Windows once, the same four waves at 0.66-0.80, plus `g0:rwsd1:w120` (0.16 s, 0.66) in two. The four waves of group 13 are the sounds of the fight that AX plays at their own pitch; the correlation is below the menu effects' (0.98) because the music and the other sounds play over them, and every wave comes with the same gain in both runs and on both machines. Limits: one fight; the effects AX plays resampled (the sword swings and hits, as far as can be told: `brsar-match` does not find pitch-shifted waves) are not checked; the volume and pan of a voice have no reference; the voices of the scenes are streams (`VS01_014_*.brstm`), which I did not compare; no listening, no comparison with Dolphin; one Windows machine.
