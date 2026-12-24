@@ -144,7 +144,7 @@ Not tested on Windows: listening, a minimised window during play, a gamepad, vsy
 
 ## Not tested
 
-- Anything past the title screen on the USA build. Other releases: code generated for none (only function discovery counts above).
+- Anything past the first fight; combat other than the bear (and the second fight with Marta, which only the USA run was watched through).
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
 
@@ -184,6 +184,17 @@ What was seen on screenshots after the bedroom: the door of the bedroom (stand i
 
 Tools used for this (gcrecomp): `TOS_SCRIPT_FOLLOW=file` (the run reads commands appended to the file, so each step can be decided from the last screenshot), `speed F` / `GCRECOMP_SPEED` (the frame-driven parts go F times faster; the cutscenes follow the clock and do not), and frame waits. Controls are relative to the fixed camera of each screen, so walking is by trial and error with a screenshot per move.
 
+### Making the guest faster for the Japanese movie
+
+Where the guest spends its time in the movie, from `gdb` samples of the Linux JP rev 1 run (40 samples of the stack, then the addresses of the slow paths): in `Memory::guard_read_slow` in 9 of 40, and every out-of-line store (42 578 in 15 s) was to 0xE000xxxx. Two causes, both in the runtime, not in the game:
+
+- The read guard's page bitmap covered the first 128 MB of the host span, and the Wii's MEM2 (where the decoded pictures live) starts at 256 MB of it: while any copy was pending, every read of MEM2 took the spin lock and the range loop. The bitmap now maps MEM1 below 64 MB and MEM2's first 64 MB (`Memory::guard_page`).
+- The locked cache (the SDK's picture decoder works in its 16 KB at 0xE0000000) went through the whole general slow path for every byte; the slow accessors now test for it first and the buffer is a member of `Memory` (`gcrecomp/tests/memory_mem2_test.cpp` covers both).
+
+Measured on the Linux JP rev 1 build, mean idle share of the guest thread over seconds 40-62 of the film (`GCRECOMP_BENCH`, three runs of the old and the new build alternating, host load 5 to 7): old 52 to 64 %, new 66 to 72 %; on a quiet Windows i7-6700K, 31 to 36 % idle against 11 to 25 % before. `-DGCRECOMP_FORCE_INLINE_MEMORY` (every access inlined, three times the compile time, a binary of 87 MB against 25 MB) was measured too and gave nothing here (60 to 63 % against 61 to 66 %), so it is not on.
+
+The Windows machine is shared: other jobs compile (six `clang++` at 70 %) and run games (a game at 300 %) on it. A run made then is no measure: a film at 20 images/s and the sound 1.5 times too slow (no window matched). `scripts/windows-run.sh` now waits for the machine to be quiet (`--wait-quiet`, total CPU under 30 % twice in a row, up to 30 minutes, `noisy.txt` when it went on anyway). Film runs of JP rev 1 after the change, before the machine got busy again (guest idle 31 to 36 %, 22 % in the last): 3.1 % (the first, made right after the exe was sent; not looked into, and the machine's load then was not measured), 96.9, 96.9 and 90.6 %. The next runs, made while other jobs were running, are not counted (20 images/s, no match at all, or 9 to 38 %). So the speed-up is measured (the idle share), the film on Windows is not shown to be fixed: it needs a run on a machine nobody else uses.
+
 ### The first fight (USA)
 
 Reached by a live run (`TOS_SCRIPT_FOLLOW`, `speed 4` for the cutscenes, a screenshot per step): Emil's room, Flora, the street, the long bridge, the plaza, the bridge north to the fountain (the two thugs; the choice takes the first answer, the scene goes on the same way), the plaza again where Richter stands below the statue (A talks to him), the street and the east bridge (the Town Watchman scene), the inn, whose green lotus is the save point: standing on it, A, A opens the save menu; slot 01 was saved (2:35 of play time) and then LOADed from the title. From the saved game: out of the inn, east to the bridge ("A To Field"), the world map (+ list: Lake Sinoa Cave, new), Go, a scene, and the fight with the bear in the dry lake: Emil alone ("Guard Break", the guard bubble, HP going down), a scene in which Marta arrives, then the fight with both ("2 Hits 61 Damage", a combo, a finishing blow), then a flashback scene. `scripts/input/load-to-battle.txt` replays the part from the title; `scripts/verify-battle.sh` runs it and checks the audio.
@@ -202,4 +213,21 @@ Audio of the fight (`verify-battle.sh`; the dump's clock is the VI retrace, the 
 | `g13:rwsd0:w3` (0.70 s) | 0.69 (0.57) | 0.72 (0.62) |
 | `g13:rwsd0:w0` (0.48 s) | 0.66 (0.61) | 0.69 (0.65) |
 
-Earlier runs of the same flow (with other builds of the AI lead): Linux 3 times and Windows once, the same four waves at 0.66-0.80, plus `g0:rwsd1:w120` (0.16 s, 0.66) in two. The four waves of group 13 are the sounds of the fight that AX plays at their own pitch; the correlation is below the menu effects' (0.98) because the music and the other sounds play over them, and every wave comes with the same gain in both runs and on both machines. Limits: one fight, one release (USA; the Japanese and European releases have no save, `verify-battle.sh` says "skipped"); the effects AX plays resampled (the sword swings and hits, as far as can be told: `brsar-match` does not find pitch-shifted waves) are not checked; the volume and pan of a voice have no reference; the voices of the scenes are streams (`VS01_014_*.brstm`), which I did not compare; no listening, no comparison with Dolphin; one Windows machine.
+### The first fight on the European and Japanese releases
+
+A save is for its release: the USA save was listed by the European game ("2:35, World in Discord, Luin") and then refused as corrupt when chosen; the files differ in size (USA 207 616 bytes, EU 207 648, JP 203 904) and their two words of header are plain sums of the 32-bit words (the second over everything after it). I played to the inn of Luin and saved on the European release and on Japanese rev 0 the same way (`scripts/input/load-to-battle.txt` says how); the Japanese rev 0 save loads in rev 1. The same script then gets the fight on all four releases. The European game runs at 50 Hz (the dump's clock is the frame counter / 50: its battle theme opens at frame 9927 and starts at 198.55 s), which `verify-battle.sh` now knows.
+
+| release, run | fight reached | battle theme (windows matching) | `g13:rwsd0` waves found with a score >= 0.55 (the Japanese ones are longer and overlap more: 0.55 to 0.75) |
+| --- | --- | --- | --- |
+| USA, Linux | yes (frame 11794) | 37 of 37 | 4 of 4 (0.66-0.79) |
+| USA, Windows | yes | 37 of 37 | 4 of 4 (0.69-0.82) |
+| EU, Linux | yes (frame 9877) | 37 of 37 | 4 of 4 (0.66-0.77) |
+| EU, Windows (machine at 47 % from other jobs) | yes (9920) | 37 of 37 | 4 of 4 (0.69-0.79) |
+| JP rev 0, Linux | yes (11790) | 37 of 37 | 3 of 4 (0.60-0.76) |
+| JP rev 1, Linux | yes (11789) | 37 of 37 | 4 of 4 (0.56-0.70) |
+| JP rev 0, Windows, run 1 (machine busy) | yes (11819) | 37 of 37 | 1 of 4 (w2 0.72): fails |
+| JP rev 0, Windows, run 2 | yes (11812) | 37 of 37 | 4 of 4 (0.55-0.70) |
+| JP rev 1, Windows, run 1 (machine busy) | yes (11806) | 37 of 37 | 4 of 4 (0.55-0.76) |
+| JP rev 1, Windows, run 2 | yes (11814) | 37 of 37 | 3 of 4 (0.58-0.74) |
+
+Earlier runs of the same flow (with other builds of the AI lead): Linux 3 times and Windows once, the same four waves at 0.66-0.80, plus `g0:rwsd1:w120` (0.16 s, 0.66) in two. The four waves of group 13 are the sounds of the fight that AX plays at their own pitch; the correlation is below the menu effects' (0.98) because the music and the other sounds play over them, and every wave comes with the same gain in both runs and on both machines. Limits: one fight; the effects AX plays resampled (the sword swings and hits, as far as can be told: `brsar-match` does not find pitch-shifted waves) are not checked; the volume and pan of a voice have no reference; the voices of the scenes are streams (`VS01_014_*.brstm`), which I did not compare; no listening, no comparison with Dolphin; one Windows machine.
