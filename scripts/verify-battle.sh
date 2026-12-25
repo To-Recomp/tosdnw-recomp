@@ -19,7 +19,9 @@
 #   - the same two checks for the second fight, with Marta (the game opens BATTLE/CHARACTER/mar.bin, then MUS_TOSM_B007; 80 % of the
 #     windows for its theme: single 1 s windows read 0.31-0.39 under the 0.4 (up to 6 of 37 on Windows, none of the shifts of a gap),
 #     most likely loud effects and voices over the music; a wrong theme reads about 0): the run
-#     has to be long enough for it (about 335 s after the start on all releases; the default --secs 420).
+#     has to be long enough for it (about 335 s after the start on all releases);
+#   - the second fight ends: the victory theme (MUS_TOSM_B004), then the scene and Map/d21_01, Lake Sinoa's lakebed, where the
+#     script runs at speed 4 (about 420 s of play, then 40 to 120 s more at 4x; the default --secs 560).
 # The fight window is read from the frame at which the game opened the bear (the frame counter is the VI retrace: 59.94 Hz, the
 # European release 50 Hz, as the PAL game starts in 50 Hz) and the dump's clock is the same: USA, the battle theme opens at frame
 # 11854 and starts at 197.77 s of the dump; EU, at frame 9927 and 198.55 s.
@@ -34,13 +36,13 @@ set -u
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"
-secs=420; work=/var/tmp/tosdnw-verify; win=0; winwork=/var/tmp/tosdnw-win
+secs=560; work=/var/tmp/tosdnw-verify; win=0; winwork=/var/tmp/tosdnw-win
 games=(); builds=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --game) games+=("$2"); shift 2 ;; --build) builds+=("$2"); shift 2 ;; --secs) secs="$2"; shift 2 ;;
     --workdir) work="$2"; shift 2 ;; --windows) win=1; shift ;; --winwork) winwork="$2"; shift 2 ;;
-    -h|--help) sed -n "2,31p" "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n "2,34p" "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -87,7 +89,11 @@ for i in "${!games[@]}"; do
   python3 "$gcrecomp/tools/audio-match.py" "$wav" "$game/files/$theme" --from "$from" --to "$to" --min-corr 0.4 --anchor-corr 0.98 \
     --require-match 0.9 2>&1 | grep -v "adpcm\|Decoding error" | sed 's/^/   music: /'; [ "${PIPESTATUS[0]}" = 0 ] || { echo "   FAIL: the battle theme is not in the dump as it is in its file"; status=1; }
   archive=$(ls "$game"/files/Sound/*.brsar | head -1)
-  found=$(python3 "$gcrecomp/tools/brsar-match.py" "$wav" "$archive" --from "$from" --to "$to" --min-score 0.55 --min-len 0.05 --top 40 2>&1 | tail -n +2)
+  # The cries come at the player's blows, so how many of them play in 38 s varies from run to run: the effects are looked for
+  # until the fight is over (the scene that follows it opens Map/ep01_sc014 again).
+  end1=$(awk -v f="$frame" '/game opened Map\/ep01_sc014\.bin/ { split($3, a, ":"); if (a[1] + 0 > f) { print a[1]; exit } }' "$log")
+  to_sfx=$to; [ -n "$end1" ] && to_sfx=$(python3 -c "print(round($end1 / $hz, 1))")
+  found=$(python3 "$gcrecomp/tools/brsar-match.py" "$wav" "$archive" --from "$from" --to "$to_sfx" --min-score 0.55 --min-len 0.05 --top 40 2>&1 | tail -n +2)
   echo "$found" | sed 's/^/   sfx: /'
   need=$(echo "$found" | awk '$1 == "score" && $2 >= 0.55 && $10 ~ /^g13:rwsd0:w[0-3]$/ && !seen[$10]++ { n++ } END { print n + 0 }')
   if [ "$need" -lt 3 ]; then echo "   FAIL: only $need of the 4 waves g13:rwsd0:w0..w3 found with a score of 0.55 or more"; status=1; else echo "   $need of the 4 waves g13:rwsd0:w0..w3 found"; fi
@@ -101,9 +107,19 @@ for i in "${!games[@]}"; do
   echo "   second fight reached: Marta's model opened at frame $frame2, battle theme $theme2, window $from2-$to2 s"
   python3 "$gcrecomp/tools/audio-match.py" "$wav" "$game/files/$theme2" --from "$from2" --to "$to2" --min-corr 0.4 --anchor-corr 0.98 \
     --require-match 0.8 2>&1 | grep -v "adpcm\|Decoding error" | sed 's/^/   music2: /'; [ "${PIPESTATUS[0]}" = 0 ] || { echo "   FAIL: the second battle theme is not in the dump as it is in its file"; status=1; }
-  found2=$(python3 "$gcrecomp/tools/brsar-match.py" "$wav" "$archive" --from "$from2" --to "$to2" --min-score 0.55 --min-len 0.05 --top 40 2>&1 | tail -n +2)
+  won=$(awk -v f="$frame2" '/game opened Sound\/stream\/MUS_TOSM_B004\.brstm/ { split($3, a, ":"); if (a[1] + 0 >= f) { print a[1]; exit } }' "$log")
+  to2_sfx=$to2; [ -n "$won" ] && to2_sfx=$(python3 -c "print(round($won / $hz, 1))")
+  found2=$(python3 "$gcrecomp/tools/brsar-match.py" "$wav" "$archive" --from "$from2" --to "$to2_sfx" --min-score 0.55 --min-len 0.05 --top 40 2>&1 | tail -n +2)
   echo "$found2" | sed 's/^/   sfx2: /'
   need2=$(echo "$found2" | awk '$1 == "score" && $2 >= 0.55 && $10 ~ /^g13:rwsd0:w[0-3]$/ && !seen[$10]++ { n++ } END { print n + 0 }')
   if [ "$need2" -lt 3 ]; then echo "   FAIL: only $need2 of the 4 waves found in the second fight"; status=1; else echo "   $need2 of the 4 waves found in the second fight"; fi
+  # How it ends: the victory theme (MUS_TOSM_B004), the scene after it (Map/ep01_sc014 again) and the lakebed (Map/d21_01).
+  # What is read is the log of the files the game opened, in that order; the dump after the victory is not judged.
+  lake=$(awk -v f="${won:-0}" '/game opened Map\/d21_01\.bin/ { split($3, a, ":"); if (a[1] + 0 >= f) { print a[1]; exit } }' "$log")
+  if [ -z "$won" ] || [ -z "$lake" ]; then
+    echo "   FAIL: the second fight did not end as it should (victory theme at frame ${won:-never}, the lakebed at frame ${lake:-never})"; status=1
+  else
+    echo "   the second fight is won (victory theme at frame $won) and the game goes on to Lake Sinoa's lakebed (frame $lake)"
+  fi
 done
 exit $status

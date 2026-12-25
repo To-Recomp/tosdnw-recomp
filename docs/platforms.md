@@ -144,7 +144,7 @@ Not tested on Windows: listening, a minimised window during play, a gamepad, vsy
 
 ## Not tested
 
-- Anything past the first fight; combat other than the bear (and the second fight with Marta, which only the USA run was watched through).
+- The story after the second fight's lakebed (the man in Luin, the rest of chapter 1 on the four releases); combat other than the bear and Marta's fight; the cave's inside.
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
 
@@ -232,7 +232,7 @@ A save is for its release: the USA save was listed by the European game ("2:35, 
 
 ### The second fight (Marta joins)
 
-The same run goes on (A is pressed for 230 s now, the run lasts 420 s): the scene with Marta, then the second fight, which the game starts by opening `BATTLE/CHARACTER/mar.bin` (frame about 20 030 at 60 Hz, 16 760 at 50 Hz, i.e. 335 s after the start on every release) and the theme `MUS_TOSM_B007.brstm`. `verify-battle.sh` checks it as the first: the theme in the dump (at least 80 % of the 1 s windows at 0.4 or more against the file; the first fight needs 90 %) and at least three of the four `g13:rwsd0` waves at 0.55 or more in the 38 s after the start.
+The same run goes on (A is pressed until the victory theme opens, the run lasts 560 s): the scene with Marta, then the second fight, which the game starts by opening `BATTLE/CHARACTER/mar.bin` (frame about 20 030 at 60 Hz, 16 760 at 50 Hz, i.e. 335 s after the start on every release) and the theme `MUS_TOSM_B007.brstm`. `verify-battle.sh` checks it as the first: the theme in the dump (at least 80 % of the 1 s windows at 0.4 or more against the file; the first fight needs 90 %) and at least three of the four `g13:rwsd0` waves at 0.55 or more in the 38 s after the start.
 
 | release, run | second theme (windows matching) | waves |
 | --- | --- | --- |
@@ -245,6 +245,6 @@ The same run goes on (A is pressed for 230 s now, the run lasts 420 s): the scen
 | JP rev 0, Windows | 33 of 37 (89 %) | 4 of 4 (0.60-0.76) |
 | JP rev 1, Windows | 37 of 37 | 4 of 4 (0.60-0.76) |
 
-The windows below 0.4 read 0.31 to 0.39, one second each and never in a row, with no shift of the track in the one run I looked at for it (EU, Windows: `audio-match` prints a shift line for a gap, there was none); they are where effects and voices are loud over the music (the voice streams `VB09_*` open near some of them). I did not show that. The thresholds for this check (80 %, not the 90 % of the first fight) were set after seeing these figures: a wrong or absent theme reads about 0 %, which is what the check is for. Not watched: how the second fight ends (the run stops before it), the scene's voices against their streams.
+The windows below 0.4 read 0.31 to 0.39, one second each and never in a row, with no shift of the track in the one run I looked at for it (EU, Windows: `audio-match` prints a shift line for a gap, there was none); they are where effects and voices are loud over the music (the voice streams `VB09_*` open near some of them). I did not show that. The thresholds for this check (80 %, not the 90 % of the first fight) were set after seeing these figures: a wrong or absent theme reads about 0 %, which is what the check is for. Not watched: the scene's voices against their streams.
 
 Earlier runs of the same flow (with other builds of the AI lead): Linux 3 times and Windows once, the same four waves at 0.66-0.80, plus `g0:rwsd1:w120` (0.16 s, 0.66) in two. The four waves of group 13 are the sounds of the fight that AX plays at their own pitch; the correlation is below the menu effects' (0.98) because the music and the other sounds play over them, and every wave comes with the same gain in both runs and on both machines. Limits: one fight; the effects AX plays resampled (the sword swings and hits, as far as can be told: `brsar-match` does not find pitch-shifted waves) are not checked; the volume and pan of a voice have no reference; the voices of the scenes are streams (`VS01_014_*.brstm`), which I did not compare; no listening, no comparison with Dolphin; one Windows machine.

@@ -67,5 +67,12 @@ shot cave-prompt
 press A hold=8
 wait-seconds 10
 shot cave
-press-until-file no-such-file A every=90 timeout=230
-shot second-fight
+# A through the bear, the scene with Marta and the second fight (her model, then MUS_TOSM_B007), until the victory theme opens.
+press-until-file MUS_TOSM_B004 A every=90 timeout=400
+shot victory
+# The scene after it and the way into Lake Sinoa's dry lakebed (Map/d21_01): the fights are over, so the faster clock is fine.
+speed 4
+press-until-file Map/d21_01 A every=90 timeout=300
+wait-seconds 3
+speed 1
+shot lakebed
