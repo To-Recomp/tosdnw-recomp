@@ -267,7 +267,7 @@ Found with the GameFAQs walkthroughs (HolyLancer9, WishingTikal) once the lakebe
 | --- | --- |
 | USA, Linux | the run it was recorded from: all 16 files in order (judged on its log; the script was not replayed on the USA) |
 | JP rev 0, Linux | replayed: all 16 files in order, no bad address, no stall |
-| JP rev 1, Linux | see the end of this section |
+| JP rev 1, Linux | `verify-story.sh` itself: all 16 files in order (`VE01_004_019` at frame 194 571), no bad address, no stall |
 | EU, Linux | fails: the replay reaches the lakebed, Alba's scene (`VS01_015`) and Luin's plaza, then never reaches the shop (`Map/t11_i05.bin` is not opened); I stopped it there |
 | Windows | not run |
 
