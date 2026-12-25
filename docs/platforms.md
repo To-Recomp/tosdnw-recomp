@@ -144,7 +144,7 @@ Not tested on Windows: listening, a minimised window during play, a gamepad, vsy
 
 ## Not tested
 
-- The story after the second fight's lakebed (the man in Luin, the rest of chapter 1 on the four releases); combat other than the bear and Marta's fight; the cave's inside.
+- Chapter 1 past `VE01_004` (the cave's save point, Marta's door, Tenebrae, the fights after); all of it on the European release; the audio of everything after the second fight; combat other than the bear, Marta's fight and the tutorial one.
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
 
@@ -255,4 +255,20 @@ Read from the files the game opened (`verify-battle.sh` checks the order), on th
 
 The first fight's effect window is now taken until the fight is over (the scene after it) instead of 38 s: the cries come at the player's blows, so how many play in 38 s varies from run to run (JP rev 0, Linux: 4 of 4, then 2 of 4 in the next run; with the longer window 3 of 4). The second fight's, until the victory theme.
 
-Played by hand on the USA release after the fight (a live run, a screenshot per step, USA Linux only): the lakebed on foot (Emil alone, the cave's mouth is a walk up the dirt slope on the right; the watchman at it says "Stop right there! Turn around and go home, now!"), the skit button (the Nunchuk C button: `press trigger-l`) opens "Strange Girl" with voices ("I wonder if that guy is still in town ... Marta"), on the way back the scene with Alba and the watchmen (`VS01_015_*`), "A To Field" and the world map back to Luin, the menu's Journal ("I decided to go back into town to find the man I saw before"), the church (`Map/t11_i03`). I did not find the man (Richter) again, so the next story scene was not reached: he was not in the plaza, at the fountain or in the church. Nothing of this is in a script: the walk was not repeatable enough (the follow file is read late, a `stick` hold ran longer than its length after a read lag).
+Played by hand on the USA release after the fight (a live run, a screenshot per step, USA Linux only): the lakebed on foot (Emil alone, the cave's mouth is a walk up the dirt slope on the right; the watchman at it says "Stop right there! Turn around and go home, now!"), the skit button (the Nunchuk C button: `press trigger-l`) opens "Strange Girl" with voices ("I wonder if that guy is still in town ... Marta"), on the way back the scene with Alba and the watchmen (`VS01_015_*`), "A To Field" and the world map back to Luin, the menu's Journal ("I decided to go back into town to find the man I saw before"), the church (`Map/t11_i03`). The man is Richter; he is upstairs in the shop left of the church (see below).
+
+### Richter, the cave's first scenes and its tutorial fight (USA live, replayed on Japanese rev 0)
+
+Found with the GameFAQs walkthroughs (HolyLancer9, WishingTikal) once the lakebed was done: back in Luin the man is not where he was, he is **upstairs in the shop left of the church** (the arched porch at the plaza's top right is the shop, `Map/t11_i04`; its stairs, at the back right, lead to `Map/t11_i05`). Walking up to him starts his scene (`VS01_016_001` to `_020`); outside, a second one (`VS01_017_001` to `_007`) in which he joins; then the cave (the world map's location list: U or D picks Luin or Lake Sinoa Cave, A, A), where the guards' scene (`VS01_018_001` to `_029`) ends with Richter brushing them aside and the cave's door opening. Past it: the scene `VE01_001`, the tutorial fight with Richter in the party (a Polwigle; its tutorial boxes need A; Richter's `VB16_*` voices play, the arts Mortal Summer, Mortal Spring and Aqua Edge ran), `VE01_002_001` to `_016`, the results screen, `VE01_003` and `VE01_004` (to `_019`, "Emil! Stop!"), with the cave's save point and Marta's door still ahead. I looked at screenshots all along (USA): the fight, the boxes and the scenes were as the game shows them.
+
+`scripts/input/chapter1-richter.txt` is the recording of that USA run (waits in wall seconds, idle gaps capped; my dead ends stay in it) and `scripts/verify-story.sh` runs it and checks the order of the story files the game opened (16 files, `Map/d21_01.bin` to `VE01_004_019`), a clean log and no stall. About 70 minutes.
+
+| release | result |
+| --- | --- |
+| USA, Linux | the run it was recorded from: all 16 files in order (judged on its log; the script was not replayed on the USA) |
+| JP rev 0, Linux | replayed: all 16 files in order, no bad address, no stall |
+| JP rev 1, Linux | see the end of this section |
+| EU, Linux | fails: the replay reaches the lakebed, Alba's scene (`VS01_015`) and Luin's plaza, then never reaches the shop (`Map/t11_i05.bin` is not opened); I stopped it there |
+| Windows | not run |
+
+Why EU fails: the recording carries every detour of mine, and the same commands land elsewhere on the other release (the plaza characters' movement and the 50 Hz clock are the suspects; I did not look further). The European release needs its own pass with a screenshot per step, or a pruned route checked on all four; I did not do it. The audio of these scenes and of the fight is not checked at all (`GCRECOMP_AUDIO=null`, no dump, no `audio-match`).
