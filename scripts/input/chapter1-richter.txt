@@ -1,0 +1,1267 @@
+# Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md): chapter 1 after the second fight, as far as the cave's first
+# scenes and its tutorial fight. A RECORDING, not a route: the commands of a hand-driven USA run (a screenshot per step, A mashed
+# through every scene), played back with the waits between them in wall seconds (idle gaps of the driving capped at 8 s). It starts
+# like load-to-battle.txt (LOAD the save made at Luin's inn, Lake Sinoa Cave, both fights, speed 4 to the lakebed), then:
+#   the lakebed on foot (the boat, the slope, the cave's mouth and its watchman), Alba's scene, the world map to Luin, the plaza,
+#   the shop left of the church (Map/t11_i04) and its upstairs room (t11_i05): Richter's scene (VS01_016_*), the scene outside
+#   (VS01_017_*, Richter joins), the way to the east bridge by the fountain's stairs, the world map to the cave, the guards (VS01_018_*),
+#   the cave: Richter's tutorial fight (VE01_001..004, BATTLE files, his voices VB16_*).
+# It contains the driver's dead ends (a wrong shop door, the church, the fountain twice): they stay, because the replay is only as
+# deterministic as the same commands at the same game frames. What it was checked on: USA (the run it was recorded from, live) and
+# Japanese rev 0 (a replay: the same story files, in the same order, no bad address, no stall). The European release leaves it in the
+# plaza (it never reaches the shop), so that is not a route for it. `scripts/verify-story.sh` runs it and reads the log of the files
+# the game opened; about 70 minutes of play.
+# Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md). speed 1 throughout, the same script for every release.
+# From the title screen to the first fight of the game (the bear in Lake Sinoa's dry lakebed), by LOADing a save made at
+# Luin's inn. Needs that release's save in the NAND the harness uses (see below).
+#
+# The saves: one per release, made once by hand (a save of one release is "corrupt" for another: the files differ in size, USA
+# 207616 bytes, EU 207648, JP 203904; the Japanese rev 0 save loads in rev 1, same title id). The slot header of a USA save was
+# listed by the European game, which then refused it. Files: extracted/nand/title/00010000/<52543445 USA | 52543450 EU |
+# 5254344a JP>/data/01.dat. Made with `speed 4` and TOS_SCRIPT_FOLLOW=file, appending commands after looking at a `shot` (the
+# controls are relative to each screen's fixed camera; a replay of the recorded commands did not reproduce the walk, on the same
+# release and less so on another: the scenes follow the clock, and a few frames of walking decide whether a scene starts):
+#   new-game-field-menu.txt reaches Emil's room (NEW GAME, "No" to the GameCube clear data when the game asks, the intro; the Japanese
+#   game does not ask), `wait-file Map/t11_i02` is the room. Then: A until Emil stands, "A Exit" at the right door, Flora's
+#   scene (A about 14 times), the south exit of her room (the bottom edge, "A Exit"), down and left over the long bridge to the
+#   cobbled plaza, the signboard junction left of it, the wooden bridge north to the fountain: the two thugs' scene (A through it,
+#   it takes the first answer), back in the plaza the tall man with red hair below the statue is Richter: walk up to him, pressing
+#   A until "Maybe this was a bad idea" (A about 16 times), then the long bridge up to the inn street (a cliff overlook scene and a
+#   "Howl" skit prompt come on the way: keep going), east to the bridge: the Town Watchman scene (A about 22 times). The inn is
+#   the door under the INN sign ("A Enter"); the save point is the green lotus right of the counter: stand on it until "A Save"
+#   shows (a pixel or two matters; the main menu's System > Save is grey elsewhere), A (the notices), A, slot 01, Yes.
+#
+# Walking distances depend on the speed factor (seen: the same hold walked about four times as far at speed 4 as at speed 1), so the
+# holds below are for speed 1.
+#
+#   title: skip the movie (S at 70 s), "Press A and B"; the cursor starts on LOAD when a save exists (the menu wraps round), so A.
+#   Load menu: slot 01 (U, the cursor starts on 02), "Load data?" Yes. Emil stands on the save point of the inn.
+#   inn -> street -> east bridge ("A To Field") -> world map: U opens the location list, U picks Lake Sinoa Cave, A, A (Go).
+#   the fight starts after a short scene; A attacks, and is pressed every 1.5 s for 230 s: it attacks in the first fight, moves the scene with Marta on, and attacks in the second.
+wait-seconds 70
+press S
+wait-seconds 25
+press A+B hold=200
+wait-seconds 16
+shot title-load
+press A hold=8
+wait-seconds 6
+shot load-menu
+press U hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 3
+shot load-confirm
+press A hold=8
+wait-seconds 16
+shot inn
+stick down hold=150
+wait-seconds 4
+press A hold=8
+wait-seconds 10
+shot street
+stick down+right hold=150
+wait-seconds 2
+stick right hold=300
+wait-seconds 2
+stick up+right hold=300
+wait-seconds 3
+shot bridge
+press A hold=8
+wait-seconds 8
+shot map
+press U hold=8
+wait-seconds 3
+press U hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 4
+shot cave-prompt
+press A hold=8
+wait-seconds 10
+shot cave
+speed 4
+press-until-file Map/d21_01 A every=90 timeout=600
+wait-seconds 3
+speed 1
+shot lakebed
+stick up+left hold=120
+wait-seconds 2
+shot s1
+stick left hold=150
+wait-seconds 2
+shot s2
+stick up hold=100
+wait-seconds 2
+shot s3
+stick left hold=60
+wait-seconds 1
+shot a1
+stick up+left hold=80
+wait-seconds 1
+shot a2
+stick up hold=80
+wait-seconds 1
+shot a3
+stick up hold=120
+wait-seconds 1
+shot b1
+stick up hold=120
+wait-seconds 1
+shot b2
+stick up+right hold=120
+wait-seconds 1
+shot b3
+stick down+right hold=100
+wait-seconds 1
+shot c1
+stick right hold=200
+wait-seconds 1
+shot c2
+stick up+right hold=150
+wait-seconds 1
+shot c3
+stick right hold=200
+wait-seconds 1
+shot d1
+stick up+right hold=200
+wait-seconds 1
+shot d2
+stick up hold=200
+wait-seconds 1
+shot d3
+stick right hold=300
+wait-seconds 1
+shot e1
+stick down+right hold=200
+wait-seconds 1
+shot e2
+stick right hold=300
+wait-seconds 1
+shot e3
+stick right hold=200
+wait-seconds 1
+shot f1
+stick up+right hold=200
+wait-seconds 1
+shot f2
+stick up+right hold=200
+wait-seconds 1
+shot f3
+stick up hold=200
+wait-seconds 1
+shot g1
+stick up hold=200
+wait-seconds 1
+shot g2
+stick up+left hold=200
+wait-seconds 1
+shot g3
+stick left hold=60
+wait-seconds 1
+shot h1
+stick up hold=60
+wait-seconds 1
+shot h2
+press A hold=8
+wait-seconds 3
+shot h3
+press A hold=8
+wait-seconds 2
+shot i1
+stick up hold=40
+wait-seconds 1
+shot i2
+press A hold=8
+wait-seconds 6
+shot i3
+press A hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 2
+stick down hold=200
+wait-seconds 1
+shot l2
+stick down hold=200
+wait-seconds 1
+shot l3
+stick down+right hold=200
+wait-seconds 1
+stick down hold=200
+wait-seconds 1
+shot m1
+stick down hold=200
+wait-seconds 1
+stick down+left hold=200
+wait-seconds 1
+shot m2
+stick down+left hold=200
+wait-seconds 1
+stick left hold=200
+wait-seconds 1
+shot m3
+stick down hold=250
+wait-seconds 1
+shot n1
+stick down hold=250
+wait-seconds 1
+shot n2
+stick down+right hold=250
+wait-seconds 1
+shot n3
+stick down hold=250
+wait-seconds 1
+shot n4
+wait-seconds 2
+shot o1
+wait-seconds 6
+shot o2
+wait-seconds 6
+shot o3
+press-until-file no-such-file A every=60 timeout=12
+shot q1
+press-until-file no-such-file A every=60 timeout=12
+shot q2
+press-until-file no-such-file A every=60 timeout=12
+shot q3
+press-until-file no-such-file A every=60 timeout=12
+shot q4
+press-until-file no-such-file A every=60 timeout=12
+shot q5
+press-until-file no-such-file A every=60 timeout=12
+shot q6
+press-until-file no-such-file A every=60 timeout=12
+shot q7
+press-until-file no-such-file A every=60 timeout=12
+shot q8
+stick down hold=250
+wait-seconds 1
+shot r1
+stick down hold=250
+wait-seconds 1
+shot r2
+stick down hold=250
+wait-seconds 1
+shot r3
+press A hold=8
+wait-seconds 5
+shot s1
+wait-seconds 1
+shot s2
+wait-seconds 1
+shot s3
+press S hold=8
+wait-seconds 3
+shot t1
+press B hold=8
+wait-seconds 2
+stick down hold=150
+wait-seconds 1
+shot t2
+stick down+left hold=150
+wait-seconds 1
+shot t3
+press A hold=8
+wait-seconds 3
+shot u1
+press A hold=8
+wait-seconds 12
+shot u2
+wait-seconds 4
+shot u3
+stick left hold=150
+wait-seconds 1
+shot v1
+stick down+left hold=150
+wait-seconds 1
+shot v2
+stick left hold=150
+wait-seconds 1
+shot v3
+stick down+left hold=200
+wait-seconds 1
+shot w1
+stick down hold=250
+wait-seconds 1
+shot w2
+stick down hold=250
+wait-seconds 1
+shot w3
+stick right hold=100
+wait-seconds 1
+shot x1
+stick down+right hold=100
+wait-seconds 1
+shot x2
+stick down hold=150
+wait-seconds 1
+shot x3
+stick left hold=100
+wait-seconds 1
+shot y1
+stick down+left hold=150
+wait-seconds 1
+shot y2
+stick down+left hold=150
+wait-seconds 1
+shot y3
+shot plaza
+wait-seconds 8.00
+stick up+right hold=200
+wait-seconds 1
+shot R1
+stick up+right hold=200
+wait-seconds 1
+shot R2
+stick right hold=200
+wait-seconds 1
+shot R3
+wait-seconds 8.00
+stick up hold=60
+wait-seconds 1
+shot S1
+stick left hold=30
+wait-seconds 1
+shot S2
+press A hold=8
+wait-seconds 6
+shot S3
+wait-seconds 8.00
+wait-seconds 5
+shot T1
+wait-seconds 3
+shot T2
+wait-seconds 8.00
+wait-seconds 8
+shot U1
+wait-seconds 8.00
+stick up hold=40
+wait-seconds 1
+shot V1
+press A hold=8
+wait-seconds 4
+shot V2
+wait-seconds 6
+shot V3
+wait-seconds 8.00
+press A hold=8
+wait-seconds 6
+shot W1
+stick up hold=100
+wait-seconds 1
+shot W2
+stick left hold=100
+wait-seconds 1
+shot W3
+wait-seconds 8.00
+stick down hold=30
+wait-seconds 1
+stick left hold=45
+wait-seconds 1
+shot X1
+stick up hold=30
+wait-seconds 1
+shot X2
+wait-seconds 8.00
+stick up+right hold=100
+wait-seconds 1
+shot Y1
+stick right hold=60
+wait-seconds 1
+shot Y2
+stick up hold=40
+wait-seconds 1
+press A hold=8
+wait-seconds 6
+shot Y3
+wait-seconds 8.00
+wait-seconds 2
+stick right hold=120
+wait-seconds 2
+shot Z1
+stick right hold=100
+wait-seconds 2
+shot Z2
+wait-seconds 8.00
+stick down hold=40
+wait-seconds 1
+stick right hold=150
+wait-seconds 2
+shot a1
+stick up hold=80
+wait-seconds 2
+shot a2
+press A hold=8
+wait-seconds 7
+shot a3
+wait-seconds 8.00
+wait-seconds 1
+shot z1
+wait-seconds 8.00
+stick right hold=200
+wait-seconds 2
+shot b1
+stick up hold=100
+wait-seconds 2
+shot b2
+stick right hold=150
+wait-seconds 2
+shot b3
+wait-seconds 8.00
+press-until-file no-such-file A every=60 timeout=10
+shot c1
+wait-seconds 8.00
+stick down+left hold=60
+wait-seconds 2
+shot d1
+stick left hold=40
+wait-seconds 2
+shot d2
+press A hold=8
+wait-seconds 4
+shot d3
+wait-seconds 8.00
+stick down hold=100
+wait-seconds 2
+shot e1
+stick left hold=150
+wait-seconds 2
+shot e2
+stick down+left hold=100
+wait-seconds 2
+shot e3
+wait-seconds 8.00
+press A hold=8
+wait-seconds 8
+shot f1
+wait-seconds 4
+shot f2
+wait-seconds 6
+shot f3
+wait-seconds 8.00
+stick down hold=60
+wait-seconds 2
+shot g1
+wait-seconds 4
+shot g2
+wait-seconds 8.00
+stick left hold=200
+wait-seconds 2
+shot h1
+stick down+left hold=150
+wait-seconds 2
+shot h2
+stick left hold=100
+wait-seconds 2
+shot h3
+wait-seconds 8.00
+stick right hold=250
+wait-seconds 2
+stick right hold=200
+wait-seconds 3
+shot i1
+stick up+left hold=250
+wait-seconds 2
+shot i2
+stick up hold=250
+wait-seconds 3
+shot i3
+wait-seconds 8.00
+stick up hold=250
+wait-seconds 2
+stick up+right hold=250
+wait-seconds 2
+shot j1
+stick right hold=250
+wait-seconds 2
+stick right hold=250
+wait-seconds 2
+shot j2
+stick up+right hold=200
+wait-seconds 2
+shot j3
+wait-seconds 8.00
+stick down+right hold=120
+wait-seconds 2
+shot k1
+stick right hold=250
+wait-seconds 2
+stick up+right hold=200
+wait-seconds 2
+shot k2
+stick right hold=250
+wait-seconds 2
+shot k3
+wait-seconds 8.00
+wait-seconds 3
+shot l1
+stick down hold=150
+wait-seconds 2
+shot l2
+stick down+right hold=150
+wait-seconds 2
+shot l3
+wait-seconds 8.00
+stick down+right hold=150
+wait-seconds 2
+stick right hold=250
+wait-seconds 2
+shot m1
+stick right hold=250
+wait-seconds 2
+shot m2
+stick up+right hold=200
+wait-seconds 3
+shot m3
+wait-seconds 8.00
+stick left hold=35
+wait-seconds 2
+stick down hold=120
+wait-seconds 2
+shot n1
+stick down hold=150
+wait-seconds 2
+stick right hold=150
+wait-seconds 2
+shot n2
+wait-seconds 8.00
+stick right hold=250
+wait-seconds 2
+shot o1
+stick up+right hold=150
+wait-seconds 2
+shot o2
+stick right hold=200
+wait-seconds 2
+shot o3
+wait-seconds 8.00
+press A hold=8
+wait-seconds 8
+shot p1
+press U hold=8
+wait-seconds 2
+shot p2
+press A hold=8
+wait-seconds 3
+shot p3
+wait-seconds 8.00
+press B hold=8
+wait-seconds 2
+shot q1
+press D hold=8
+wait-seconds 2
+shot q2
+wait-seconds 8.00
+press U hold=8
+wait-seconds 2
+press U hold=8
+wait-seconds 2
+shot r1
+press A hold=8
+wait-seconds 3
+shot r2
+wait-seconds 8.00
+press A hold=8
+wait-seconds 10
+shot s1
+wait-seconds 6
+shot s2
+wait-seconds 6
+shot s3
+wait-seconds 8.00
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 2
+shot t1
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 2
+shot t2
+stick up hold=250
+wait-seconds 3
+shot t3
+wait-seconds 8.00
+stick right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+shot u1
+stick up hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up+left hold=200
+wait-seconds 2
+shot u2
+stick left hold=60
+wait-seconds 1
+stick up hold=60
+wait-seconds 1
+shot u3
+wait-seconds 8.00
+press A hold=8
+wait-seconds 6
+shot v1
+wait-seconds 6
+shot v2
+wait-seconds 6
+shot v3
+wait-seconds 8.00
+press-until-file no-such-file A every=60 timeout=25
+shot w1
+wait-seconds 8.00
+stick down hold=250
+wait-seconds 1
+stick down hold=250
+wait-seconds 1
+stick down hold=250
+wait-seconds 1
+stick down hold=250
+wait-seconds 2
+shot x1
+press A hold=8
+wait-seconds 6
+shot x2
+press S hold=8
+wait-seconds 3
+press B hold=8
+wait-seconds 3
+shot x3
+wait-seconds 8.00
+stick down+right hold=200
+wait-seconds 1
+stick down hold=200
+wait-seconds 1
+stick down hold=200
+wait-seconds 1
+stick down+left hold=200
+wait-seconds 1
+stick down+left hold=200
+wait-seconds 1
+stick left hold=200
+wait-seconds 1
+shot y1
+stick down hold=250
+wait-seconds 1
+stick down hold=250
+wait-seconds 1
+stick down+right hold=250
+wait-seconds 1
+stick down hold=250
+wait-seconds 2
+shot y2
+wait-seconds 8.00
+press A hold=8
+wait-seconds 6
+press S hold=8
+wait-seconds 3
+press B hold=8
+wait-seconds 3
+shot z1
+press A hold=8
+wait-seconds 3
+shot z2
+press A hold=8
+wait-seconds 14
+shot z3
+wait-seconds 8.00
+press D hold=8
+wait-seconds 2
+shot a1
+press A hold=8
+wait-seconds 3
+shot a2
+press A hold=8
+wait-seconds 14
+shot a3
+wait-seconds 8.00
+stick down hold=250
+wait-seconds 1
+stick down hold=250
+wait-seconds 2
+shot b1
+press A hold=8
+wait-seconds 6
+press S hold=8
+wait-seconds 3
+press B hold=8
+wait-seconds 3
+press U hold=8
+wait-seconds 2
+shot b2
+wait-seconds 8.00
+press D hold=8
+wait-seconds 2
+shot c1
+press A hold=8
+wait-seconds 3
+shot c2
+press A hold=8
+wait-seconds 14
+shot c3
+wait-seconds 8.00
+stick left hold=150
+wait-seconds 1
+shot v1
+stick down+left hold=150
+wait-seconds 1
+shot v2
+stick left hold=150
+wait-seconds 1
+shot v3
+stick down+left hold=200
+wait-seconds 1
+shot w1
+stick down hold=250
+wait-seconds 1
+shot w2
+stick down hold=250
+wait-seconds 1
+shot w3
+stick right hold=100
+wait-seconds 1
+shot x1
+stick down+right hold=100
+wait-seconds 1
+shot x2
+stick down hold=150
+wait-seconds 1
+shot x3
+stick left hold=100
+wait-seconds 1
+shot y1
+stick down+left hold=150
+wait-seconds 1
+shot y2
+stick down+left hold=150
+wait-seconds 1
+shot y3
+wait-seconds 8.00
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick right hold=200
+wait-seconds 1
+stick up hold=60
+wait-seconds 1
+stick left hold=30
+wait-seconds 1
+press A hold=8
+wait-seconds 8
+shot d1
+stick right hold=200
+wait-seconds 2
+stick up hold=100
+wait-seconds 2
+stick right hold=150
+wait-seconds 3
+shot d2
+wait-seconds 8.00
+stick left hold=50
+wait-seconds 2
+shot e1
+stick left hold=50
+wait-seconds 2
+shot e2
+stick down hold=30
+wait-seconds 2
+shot e3
+wait-seconds 8.00
+stick up hold=100
+wait-seconds 1
+stick right hold=100
+wait-seconds 1
+stick up hold=100
+wait-seconds 2
+shot f1
+stick left hold=60
+wait-seconds 2
+shot f2
+stick down+left hold=30
+wait-seconds 2
+shot f3
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot g1
+press-until-file no-such-file A every=50 timeout=10
+shot g2
+press-until-file no-such-file A every=50 timeout=10
+shot g3
+press-until-file no-such-file A every=50 timeout=10
+shot g4
+press-until-file no-such-file A every=50 timeout=10
+shot g5
+press-until-file no-such-file A every=50 timeout=10
+shot g6
+press-until-file no-such-file A every=50 timeout=10
+shot g7
+press-until-file no-such-file A every=50 timeout=10
+shot g8
+press-until-file no-such-file A every=50 timeout=10
+shot g9
+press-until-file no-such-file A every=50 timeout=10
+shot g10
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot h1
+press-until-file no-such-file A every=50 timeout=10
+shot h2
+press-until-file no-such-file A every=50 timeout=10
+shot h3
+press-until-file no-such-file A every=50 timeout=10
+shot h4
+press-until-file no-such-file A every=50 timeout=10
+shot h5
+press-until-file no-such-file A every=50 timeout=10
+shot h6
+press-until-file no-such-file A every=50 timeout=10
+shot h7
+press-until-file no-such-file A every=50 timeout=10
+shot h8
+press-until-file no-such-file A every=50 timeout=10
+shot h9
+press-until-file no-such-file A every=50 timeout=10
+shot h10
+wait-seconds 8.00
+stick right hold=60
+wait-seconds 1
+stick down hold=120
+wait-seconds 2
+shot i1
+stick down hold=100
+wait-seconds 1
+stick left hold=150
+wait-seconds 1
+stick down+left hold=100
+wait-seconds 2
+shot i2
+press A hold=8
+wait-seconds 8
+shot i3
+wait-seconds 6
+shot i4
+wait-seconds 8.00
+stick right hold=100
+wait-seconds 2
+shot j1
+stick right hold=100
+wait-seconds 2
+shot j2
+stick down hold=60
+wait-seconds 2
+shot j3
+wait-seconds 8.00
+stick down hold=100
+wait-seconds 3
+shot k1
+stick down hold=100
+wait-seconds 3
+shot k2
+stick down+right hold=60
+wait-seconds 3
+shot k3
+wait-seconds 8.00
+stick up hold=60
+wait-seconds 2
+shot l1
+stick left hold=20
+wait-seconds 1
+stick down hold=120
+wait-seconds 3
+shot l2
+stick down hold=120
+wait-seconds 3
+shot l3
+wait-seconds 8.00
+stick up+left hold=40
+wait-seconds 2
+shot m1
+stick up hold=40
+wait-seconds 2
+shot m2
+stick down hold=60
+wait-seconds 3
+shot m3
+wait-seconds 8.00
+stick up hold=60
+wait-seconds 2
+stick right hold=40
+wait-seconds 2
+shot n1
+stick right hold=40
+wait-seconds 2
+shot n2
+stick down hold=80
+wait-seconds 3
+shot n3
+wait-seconds 8.00
+stick up hold=60
+wait-seconds 2
+stick right hold=120
+wait-seconds 2
+shot o1
+stick up+right hold=60
+wait-seconds 2
+shot o2
+stick down+right hold=60
+wait-seconds 2
+shot o3
+wait-seconds 8.00
+stick down hold=120
+wait-seconds 2
+stick left hold=250
+wait-seconds 2
+stick down+left hold=100
+wait-seconds 2
+shot p1
+press A hold=8
+wait-seconds 8
+shot p2
+wait-seconds 6
+shot p3
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot q1
+press-until-file no-such-file A every=50 timeout=10
+shot q2
+press-until-file no-such-file A every=50 timeout=10
+shot q3
+press-until-file no-such-file A every=50 timeout=10
+shot q4
+press-until-file no-such-file A every=50 timeout=10
+shot q5
+press-until-file no-such-file A every=50 timeout=10
+shot q6
+wait-seconds 8.00
+stick down+left hold=250
+wait-seconds 1
+stick left hold=150
+wait-seconds 2
+shot r1
+stick up+left hold=250
+wait-seconds 2
+shot r2
+stick up hold=250
+wait-seconds 3
+shot r3
+wait-seconds 8.00
+stick down hold=250
+wait-seconds 1
+stick down hold=250
+wait-seconds 1
+stick down hold=200
+wait-seconds 1
+stick right hold=150
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 4
+shot s1
+stick up+left hold=250
+wait-seconds 2
+stick left hold=250
+wait-seconds 2
+shot s2
+stick up hold=250
+wait-seconds 3
+shot s3
+wait-seconds 8.00
+stick up+right hold=200
+wait-seconds 2
+shot t1
+stick right hold=250
+wait-seconds 2
+shot t2
+stick right hold=250
+wait-seconds 3
+shot t3
+wait-seconds 8.00
+stick up+right hold=150
+wait-seconds 2
+stick right hold=200
+wait-seconds 2
+stick up+right hold=100
+wait-seconds 2
+shot u1
+press A hold=8
+wait-seconds 10
+shot u2
+wait-seconds 4
+shot u3
+wait-seconds 8.00
+press U hold=8
+wait-seconds 2
+shot v1
+wait-seconds 8.00
+press U hold=8
+wait-seconds 2
+shot w1
+press A hold=8
+wait-seconds 3
+press A hold=8
+wait-seconds 14
+shot w2
+stick right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up+left hold=200
+wait-seconds 2
+shot w3
+wait-seconds 8.00
+stick right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+shot x1
+stick up hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up+left hold=200
+wait-seconds 2
+stick left hold=60
+wait-seconds 1
+stick up hold=60
+wait-seconds 2
+shot x2
+wait-seconds 8.00
+stick down+right hold=100
+wait-seconds 1
+stick right hold=200
+wait-seconds 1
+stick up+right hold=150
+wait-seconds 1
+stick right hold=200
+wait-seconds 1
+stick right hold=300
+wait-seconds 1
+stick down+right hold=200
+wait-seconds 1
+stick right hold=300
+wait-seconds 2
+shot y1
+stick right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up+left hold=200
+wait-seconds 2
+stick left hold=60
+wait-seconds 1
+stick up hold=60
+wait-seconds 2
+shot y2
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot z1
+press-until-file no-such-file A every=50 timeout=10
+shot z2
+press-until-file no-such-file A every=50 timeout=10
+shot z3
+press-until-file no-such-file A every=50 timeout=10
+shot z4
+press-until-file no-such-file A every=50 timeout=10
+shot z5
+press-until-file no-such-file A every=50 timeout=10
+shot z6
+press-until-file no-such-file A every=50 timeout=10
+shot z7
+press-until-file no-such-file A every=50 timeout=10
+shot z8
+wait-seconds 8.00
+stick up hold=250
+wait-seconds 1
+stick up hold=250
+wait-seconds 1
+stick up hold=250
+wait-seconds 2
+shot a1
+stick up hold=250
+wait-seconds 1
+stick up hold=250
+wait-seconds 3
+shot a2
+stick up hold=250
+wait-seconds 3
+shot a3
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot b1
+press-until-file no-such-file A every=50 timeout=10
+shot b2
+press-until-file no-such-file A every=50 timeout=10
+shot b3
+press-until-file no-such-file A every=50 timeout=10
+shot b4
+press-until-file no-such-file A every=50 timeout=10
+shot b5
+press-until-file no-such-file A every=50 timeout=10
+shot b6
+press-until-file no-such-file A every=50 timeout=10
+shot b7
+press-until-file no-such-file A every=50 timeout=10
+shot b8
+wait-seconds 8.00
+stick up hold=250
+wait-seconds 2
+shot c1
+stick up hold=250
+wait-seconds 3
+shot c2
+stick up hold=250
+wait-seconds 3
+shot c3
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot d1
+press-until-file no-such-file A every=50 timeout=10
+shot d2
+press-until-file no-such-file A every=50 timeout=10
+shot d3
+press-until-file no-such-file A every=50 timeout=10
+shot d4
+press-until-file no-such-file A every=50 timeout=10
+shot d5
+press-until-file no-such-file A every=50 timeout=10
+shot d6
+press-until-file no-such-file A every=50 timeout=10
+shot d7
+press-until-file no-such-file A every=50 timeout=10
+shot d8
+press-until-file no-such-file A every=50 timeout=10
+shot d9
+press-until-file no-such-file A every=50 timeout=10
+shot d10
+press-until-file no-such-file A every=50 timeout=10
+shot d11
+press-until-file no-such-file A every=50 timeout=10
+shot d12
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot e1
+press-until-file no-such-file A every=50 timeout=10
+shot e2
+press-until-file no-such-file A every=50 timeout=10
+shot e3
+press-until-file no-such-file A every=50 timeout=10
+shot e4
+press-until-file no-such-file A every=50 timeout=10
+shot e5
+press-until-file no-such-file A every=50 timeout=10
+shot e6
+press-until-file no-such-file A every=50 timeout=10
+shot e7
+press-until-file no-such-file A every=50 timeout=10
+shot e8
+press-until-file no-such-file A every=50 timeout=10
+shot e9
+press-until-file no-such-file A every=50 timeout=10
+shot e10
+press-until-file no-such-file A every=50 timeout=10
+shot e11
+press-until-file no-such-file A every=50 timeout=10
+shot e12
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot f1
+press-until-file no-such-file A every=50 timeout=10
+shot f2
+press-until-file no-such-file A every=50 timeout=10
+shot f3
+press-until-file no-such-file A every=50 timeout=10
+shot f4
+press-until-file no-such-file A every=50 timeout=10
+shot f5
+press-until-file no-such-file A every=50 timeout=10
+shot f6
+press-until-file no-such-file A every=50 timeout=10
+shot f7
+press-until-file no-such-file A every=50 timeout=10
+shot f8
+press-until-file no-such-file A every=50 timeout=10
+shot f9
+press-until-file no-such-file A every=50 timeout=10
+shot f10
+press-until-file no-such-file A every=50 timeout=10
+shot f11
+press-until-file no-such-file A every=50 timeout=10
+shot f12
+wait-seconds 8.00
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 2
+shot g1
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 2
+shot g2
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 3
+shot g3
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot h1
+press-until-file no-such-file A every=50 timeout=10
+shot h2
+press-until-file no-such-file A every=50 timeout=10
+shot h3
+press-until-file no-such-file A every=50 timeout=10
+shot h4
+press-until-file no-such-file A every=50 timeout=10
+shot h5
+press-until-file no-such-file A every=50 timeout=10
+shot h6
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 2
+stick up hold=250
+wait-seconds 3
+shot h7
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot i1
+press-until-file no-such-file A every=50 timeout=10
+shot i2
+press-until-file no-such-file A every=50 timeout=10
+shot i3
+press-until-file no-such-file A every=50 timeout=10
+shot i4
+press-until-file no-such-file A every=50 timeout=10
+shot i5
+press-until-file no-such-file A every=50 timeout=10
+shot i6
+wait-seconds 8.00
+stick left hold=60
+wait-seconds 2
+shot j1
+stick up+left hold=30
+wait-seconds 2
+shot j2

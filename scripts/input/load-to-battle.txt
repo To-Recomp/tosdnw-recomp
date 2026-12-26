@@ -1,0 +1,78 @@
+# Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md). speed 1 throughout, the same script for every release.
+# From the title screen to the first fight of the game (the bear in Lake Sinoa's dry lakebed), by LOADing a save made at
+# Luin's inn. Needs that release's save in the NAND the harness uses (see below).
+#
+# The saves: one per release, made once by hand (a save of one release is "corrupt" for another: the files differ in size, USA
+# 207616 bytes, EU 207648, JP 203904; the Japanese rev 0 save loads in rev 1, same title id). The slot header of a USA save was
+# listed by the European game, which then refused it. Files: extracted/nand/title/00010000/<52543445 USA | 52543450 EU |
+# 5254344a JP>/data/01.dat. Made with `speed 4` and TOS_SCRIPT_FOLLOW=file, appending commands after looking at a `shot` (the
+# controls are relative to each screen's fixed camera; a replay of the recorded commands did not reproduce the walk, on the same
+# release and less so on another: the scenes follow the clock, and a few frames of walking decide whether a scene starts):
+#   new-game-field-menu.txt reaches Emil's room (NEW GAME, "No" to the GameCube clear data when the game asks, the intro; the Japanese
+#   game does not ask), `wait-file Map/t11_i02` is the room. Then: A until Emil stands, "A Exit" at the right door, Flora's
+#   scene (A about 14 times), the south exit of her room (the bottom edge, "A Exit"), down and left over the long bridge to the
+#   cobbled plaza, the signboard junction left of it, the wooden bridge north to the fountain: the two thugs' scene (A through it,
+#   it takes the first answer), back in the plaza the tall man with red hair below the statue is Richter: walk up to him, pressing
+#   A until "Maybe this was a bad idea" (A about 16 times), then the long bridge up to the inn street (a cliff overlook scene and a
+#   "Howl" skit prompt come on the way: keep going), east to the bridge: the Town Watchman scene (A about 22 times). The inn is
+#   the door under the INN sign ("A Enter"); the save point is the green lotus right of the counter: stand on it until "A Save"
+#   shows (a pixel or two matters; the main menu's System > Save is grey elsewhere), A (the notices), A, slot 01, Yes.
+#
+# Walking distances depend on the speed factor (seen: the same hold walked about four times as far at speed 4 as at speed 1), so the
+# holds below are for speed 1.
+#
+#   title: skip the movie (S at 70 s), "Press A and B"; the cursor starts on LOAD when a save exists (the menu wraps round), so A.
+#   Load menu: slot 01 (U, the cursor starts on 02), "Load data?" Yes. Emil stands on the save point of the inn.
+#   inn -> street -> east bridge ("A To Field") -> world map: U opens the location list, U picks Lake Sinoa Cave, A, A (Go).
+#   the fight starts after a short scene; A attacks, and is pressed every 1.5 s for 230 s: it attacks in the first fight, moves the scene with Marta on, and attacks in the second.
+wait-seconds 70
+press S
+wait-seconds 25
+press A+B hold=200
+wait-seconds 16
+shot title-load
+press A hold=8
+wait-seconds 6
+shot load-menu
+press U hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 3
+shot load-confirm
+press A hold=8
+wait-seconds 16
+shot inn
+stick down hold=150
+wait-seconds 4
+press A hold=8
+wait-seconds 10
+shot street
+stick down+right hold=150
+wait-seconds 2
+stick right hold=300
+wait-seconds 2
+stick up+right hold=300
+wait-seconds 3
+shot bridge
+press A hold=8
+wait-seconds 8
+shot map
+press U hold=8
+wait-seconds 3
+press U hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 4
+shot cave-prompt
+press A hold=8
+wait-seconds 10
+shot cave
+# A through the bear, the scene with Marta and the second fight (her model, then MUS_TOSM_B007), until the victory theme opens.
+press-until-file MUS_TOSM_B004 A every=90 timeout=400
+shot victory
+# The scene after it and the way into Lake Sinoa's dry lakebed (Map/d21_01): the fights are over, so the faster clock is fine.
+speed 4
+press-until-file Map/d21_01 A every=90 timeout=300
+wait-seconds 3
+speed 1
+shot lakebed
