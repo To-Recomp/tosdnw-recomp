@@ -4,8 +4,8 @@
 #   scripts/verify-story.sh --game DIR --build DIR [--secs S] [--workdir DIR] [--audio]
 #
 # The save in slot 01 at Luin's inn is needed (see scripts/input/load-to-battle.txt). The run plays
-# scripts/input/chapter1-richter.txt, a recording of a hand-driven USA run in wall seconds (about 70 minutes; Japanese rev 0 and 1
-# reproduced it, the European release does not: it stays in the plaza, so it is skipped here with a message: its chapter was
+# scripts/input/chapter1-richter.txt, a recording of a hand-driven USA run in wall seconds (about 70 minutes; USA and Japanese
+# rev 0 reproduced it, Japanese rev 1 once out of two runs (a walk down the cave missed a trigger), the European release does not: it stays in the plaza, so it is skipped here with a message: its chapter was
 # played through by hand, docs/platforms.md says how). What has to be in the log, in this order (the first open of each):
 #   - the lakebed and Alba's scene       Map/d21_01.bin, VS01_015_001
 #   - Richter in the shop upstairs       Map/t11_i05.bin, VS01_016_001 ... VS01_016_020

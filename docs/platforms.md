@@ -144,7 +144,7 @@ Not tested on Windows: listening, a minimised window during play, a gamepad, vsy
 
 ## Not tested
 
-- Chapter 1 past `VE01_004` (the cave's save point, Marta's door, Tenebrae, the fights after); the audio of everything after the tutorial fight and the tutorial fight's audio on every release but JP rev 0 Linux; combat other than the bear, Marta's fight and the tutorial one; the EU chapter by a tape (it was played by hand).
+- Chapter 1 past the skit *Seeing is Believing* (the Sorcerer's Ring and on); past `VE01_004` on any release but USA Linux; the audio of everything after the tutorial fight, and the tutorial fight's audio on EU and Windows; combat other than the bear, Marta's fight and the tutorial one; the EU chapter by a tape (it was played by hand).
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
 
@@ -265,9 +265,9 @@ Found with the GameFAQs walkthroughs (HolyLancer9, WishingTikal) once the lakebe
 
 | release | result |
 | --- | --- |
-| USA, Linux | the run it was recorded from: all 16 files in order (judged on its log; the script was not replayed on the USA) |
+| USA, Linux | the run it was recorded from; replayed once by `verify-story.sh --audio`: all 16 files in order (`VE01_004_019` at frame 194 922), no bad address, no stall |
 | JP rev 0, Linux | replayed twice, the second time by `verify-story.sh --audio` itself: all 16 files in order (`VE01_004_019` at frame 193 492), no bad address, no stall |
-| JP rev 1, Linux | `verify-story.sh` itself: all 16 files in order (`VE01_004_019` at frame 194 571), no bad address, no stall |
+| JP rev 1, Linux | `verify-story.sh` twice: the first run all 16 files in order (`VE01_004_019` at frame 194 571); the second (`--audio`) failed after `VE01_003_014`: the fight ended later, and the recorded walk down the cave never touched what starts `VE01_004` (Emil stands in the corridor to the end). No bad address, no stall. The tape is not reliable on this release |
 | EU, Linux | not by the tape (below); played by hand with a screenshot per step: all of it, to `VE01_004_019` |
 | Windows | not run |
 
@@ -291,14 +291,23 @@ What the route needed that the notes above do not say (found on EU, probably the
 - The tutorial fight ended with A alone, in about 15 000 frames (a Polwigle, `BATTLE/ENEMY/aqu400.bin`): its tutorial boxes (`VE01_002_001` to `_004`) did not need the guard or the free-run, which came as text only, and the boxes after the fight (`VE01_002_005` to `_016`) are scenes in the cave.
 - `gcrecomp/tools/script-from-log.py` turns the log of such a run into a tape counted from the files the game opened instead of wall seconds. It replays up to the lakebed on EU and then loses its way on the walk to the cave (a walk that depends on the frame the control came back at): the fights and scenes are repeatable to a few dozen frames, the walking between them is not, so no EU tape is kept.
 
-#### Sound of the tutorial fight (JP rev 0, Linux; `verify-story.sh --audio`)
+#### Past `VE01_004` (USA, Linux, by hand)
 
-The run dumps its audio and the log carries the dump's clock (`[dump] frame N: S s`, every 300 frames; `gcrecomp/tools/dump-clock.py` places a frame on the dump). The frame counter is not always the dump's clock. In this run it was, to a tenth of a second (59.9 frames per dump second at speed 1, 239.7 at `speed 4`, all through), and the check below reads the fight where the log's clock puts it (the theme's own start, found by `audio-match.py`, is 2222.10 s of the dump; the clock says 2222.100). In a first run of the same tape (before the clock lines, same build otherwise) the battle theme was 165 s later on the dump than the frame count says (with the `speed 4` stretch taken out), so a first try that placed the fight by its frame read the cave's field theme `MUS_TOSM_D007` instead and looked like a battle theme that never plays; I do not know why the two runs differ (a busy host is the suspect: both ran at `nice -n 19` on a shared machine). The check against the game's own files, in the second run:
+Played on from the end of the tape in the same run (`TOS_SCRIPT_FOLLOW`), 0 bad address, no stall: the skit *Richter's a Nice Guy?*, the save point before the door, the door's scene where Richter leaves (`VS01_020`), a save in slot 02 and a load of it, Marta's scene (`VS01_021`), Tenebrae (`VS01_022`), the pact, the second tutorial fight (a Vortex, `BATTLE/ENEMY/arc423.bin`, theme `MUS_TOSM_B007`, victory `B004`, the arte Demon Fang, level 3), the scene after it (`VE01_007`), up to the skit *Seeing is Believing*. The sound of this part was not judged.
 
-| | result |
-| --- | --- |
-| battle theme `MUS_TOSM_B016.brstm` (Richter's model opened at frame 163 807, the theme at 163 861 = 2222.1 s of the dump) | 37 of 37 windows of its first 38 s in place in the file, anchor correlation 0.986 |
-| effects: `g45:rwsd0:w0`, `w1`, `w2`, `g7:rwsd0:w1` (the cries and effects of Richter's group; `brsar-match.py`, score >= 0.5 in the fight) | 4 of 4: 0.56, 0.88, 0.72, 0.59 |
-| voice lines streamed in the fight, each looked for in the dump (the music mixed under them: correlation >= 0.45) | 5 of 7: `VB16_1107` 0.85, `VB10_0301` 0.82, `VB16_1102` 0.69, `VB16_1101` 0.67, `VB16_1114` 0.57; `VB16_0501` (0.5 s) and `VB69_0601` (0.2 s) not found |
+- The save point is the green glyph on the floor, not the crystals: `Save` is greyed out anywhere else.
+- After `VS01_021` go straight back to the door: walking away only gets "I can't just leave Marta", and the side passages of the cave are easy to get lost in.
+- The pact's choice comes from talking to Tenebrae again (A, "Talk"); **"Don't form a pact" is preselected**, so a mashed A repeats the conversation for ever: D-pad down, then A.
 
-Not found is not wrong: the two short lines may be too quiet under the music for a correlation of 0.45, or cut off; I did not look at them further. In the bear fight the archive's `g13` waves (Emil's cries) are found; in the tutorial fight none of them scores 0.5 (nor 0.3 in the first run's first 90 s), though Emil attacks as much: his cries there are probably other waves (the group of the fight is another), which I did not trace. Pitch-shifted effects and the volume and pan of every sound have no reference. The same check on the USA, EU and JP rev 1 releases and on Windows has not been run (80 minutes of play each).
+#### Sound of the tutorial fight (USA, JP rev 0, JP rev 1, Linux; `verify-story.sh --audio`)
+
+The run dumps its audio and the log carries the dump's clock (`[dump] frame N: S s`, every 300 frames; `gcrecomp/tools/dump-clock.py` places a frame on the dump). The frame counter is not always the dump's clock. In this run it was, to a tenth of a second (59.9 frames per dump second at speed 1, 239.7 at `speed 4`, all through), and the check below reads the fight where the log's clock puts it (the theme's own start, found by `audio-match.py`, is 2222.10 s of the dump; the clock says 2222.100). In a first run of the same tape (before the clock lines, same build otherwise) the battle theme was 165 s later on the dump than the frame count says (with the `speed 4` stretch taken out), so a first try that placed the fight by its frame read the cave's field theme `MUS_TOSM_D007` instead and looked like a battle theme that never plays; I do not know why the two runs differ (a busy host is the suspect: both ran at `nice -n 19` on a shared machine). The check against the game's own files, one run per release (JP rev 0: the second one):
+
+| | USA | JP rev 0 | JP rev 1 |
+| --- | --- | --- | --- |
+| battle theme `MUS_TOSM_B016.brstm`, windows of its first 38 s in place (80 % needed) | 32 of 37 | 37 of 37 | 34 of 37 |
+| anchor correlation | 0.988 | 0.986 | 0.988 |
+| effects `g45:rwsd0:w0..w2`, `g7:rwsd0:w1` (the cries and effects of Richter's group; `brsar-match.py`, score >= 0.5) | 4 of 4 | 4 of 4 | 4 of 4 |
+| voice lines streamed in the fight and found in the dump (correlation >= 0.45, the music mixed under them) | 4 of 6 (not `VB16_0301`, `VB69_0601`) | 5 of 7 (not `VB16_0501`, `VB69_0601`) | 4 of 5 (not `VB69_0601`) |
+
+The windows that miss on USA and JP rev 1 (correlation 0.34 to 0.40) are in the first 15 s, where the tutorial's voices and effects are mixed over the theme. Not found is not wrong: the lines missed are short and may be too quiet under the music; I did not look at them further. In the bear fight the archive's `g13` waves (Emil's cries) are found; in the tutorial fight none of them scores 0.5, though Emil attacks as much: his cries there are probably other waves, which I did not trace. Pitch-shifted effects and the volume and pan of every sound have no reference. Not run: EU (no tape) and Windows.
