@@ -144,7 +144,7 @@ Not tested on Windows: listening, a minimised window during play, a gamepad, vsy
 
 ## Not tested
 
-- Chapter 1 past `VE01_004` (the cave's save point, Marta's door, Tenebrae, the fights after); all of it on the European release; the audio of everything after the second fight; combat other than the bear, Marta's fight and the tutorial one.
+- Chapter 1 past `VE01_004` (the cave's save point, Marta's door, Tenebrae, the fights after); the audio of everything after the tutorial fight and the tutorial fight's audio on every release but JP rev 0 Linux; combat other than the bear, Marta's fight and the tutorial one; the EU chapter by a tape (it was played by hand).
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
 
@@ -261,14 +261,44 @@ Played by hand on the USA release after the fight (a live run, a screenshot per 
 
 Found with the GameFAQs walkthroughs (HolyLancer9, WishingTikal) once the lakebed was done: back in Luin the man is not where he was, he is **upstairs in the shop left of the church** (the arched porch at the plaza's top right is the shop, `Map/t11_i04`; its stairs, at the back right, lead to `Map/t11_i05`). Walking up to him starts his scene (`VS01_016_001` to `_020`); outside, a second one (`VS01_017_001` to `_007`) in which he joins; then the cave (the world map's location list: U or D picks Luin or Lake Sinoa Cave, A, A), where the guards' scene (`VS01_018_001` to `_029`) ends with Richter brushing them aside and the cave's door opening. Past it: the scene `VE01_001`, the tutorial fight with Richter in the party (a Polwigle; its tutorial boxes need A; Richter's `VB16_*` voices play, the arts Mortal Summer, Mortal Spring and Aqua Edge ran), `VE01_002_001` to `_016`, the results screen, `VE01_003` and `VE01_004` (to `_019`, "Emil! Stop!"), with the cave's save point and Marta's door still ahead. I looked at screenshots all along (USA): the fight, the boxes and the scenes were as the game shows them.
 
-`scripts/input/chapter1-richter.txt` is the recording of that USA run (waits in wall seconds, idle gaps capped; my dead ends stay in it) and `scripts/verify-story.sh` runs it and checks the order of the story files the game opened (16 files, `Map/d21_01.bin` to `VE01_004_019`), a clean log and no stall. About 70 minutes.
+`scripts/input/chapter1-richter.txt` is the recording of that USA run (waits in wall seconds, idle gaps capped; my dead ends stay in it) and `scripts/verify-story.sh` runs it and checks the order of the story files the game opened (16 files, `Map/d21_01.bin` to `VE01_004_019`), a clean log and no stall. About 70 minutes (80 with `--audio`).
 
 | release | result |
 | --- | --- |
 | USA, Linux | the run it was recorded from: all 16 files in order (judged on its log; the script was not replayed on the USA) |
-| JP rev 0, Linux | replayed: all 16 files in order, no bad address, no stall |
+| JP rev 0, Linux | replayed twice, the second time by `verify-story.sh --audio` itself: all 16 files in order (`VE01_004_019` at frame 193 492), no bad address, no stall |
 | JP rev 1, Linux | `verify-story.sh` itself: all 16 files in order (`VE01_004_019` at frame 194 571), no bad address, no stall |
-| EU, Linux | fails: the replay reaches the lakebed, Alba's scene (`VS01_015`) and Luin's plaza, then never reaches the shop (`Map/t11_i05.bin` is not opened); I stopped it there |
+| EU, Linux | not by the tape (below); played by hand with a screenshot per step: all of it, to `VE01_004_019` |
 | Windows | not run |
 
-Why EU fails: the recording carries every detour of mine, and the same commands land elsewhere on the other release (the plaza characters' movement and the 50 Hz clock are the suspects; I did not look further). The European release needs its own pass with a screenshot per step, or a pruned route checked on all four; I did not do it. The audio of these scenes and of the fight is not checked at all (`GCRECOMP_AUDIO=null`, no dump, no `audio-match`).
+#### The European release, by hand
+
+The tape does not reproduce on EU: it reaches the lakebed, Alba's scene (`VS01_015`) and Luin's plaza, then never reaches the shop. The recording carries every detour of mine and the same commands land elsewhere on the other release; I did not find which of the differences (the plaza characters' movement, the 50 Hz clock) matters. So the chapter was played on EU as the USA one was: a live run (`TOS_SCRIPT_FOLLOW`, a screenshot after every few commands), starting from the EU save at Luin's inn. First opens of the log (EU, frames of the 50 Hz retrace):
+
+| | frame | | frame |
+| --- | --- | --- | --- |
+| lakebed `Map/d21_01.bin` | 44 075 | the guards `VS01_018_001` / `_029` | 193 360 / 199 252 |
+| Alba `VS01_015_001` | 79 854 | `VE01_001_001` (the door open) | 210 795 |
+| the shop upstairs `Map/t11_i05.bin` | 89 855 | Richter's model, battle theme `MUS_TOSM_B016` | 212 313, 212 366 |
+| Richter `VS01_016_001` / `_020` | 96 655 / 99 428 | victory theme `MUS_TOSM_B004` | 228 064 |
+| he joins `VS01_017_001` / `_007` | 158 965 / 159 648 | `VE01_003_001`, `VE01_004_001` / `_019` | 232 084, 235 878 / 238 561 |
+
+What the route needed that the notes above do not say (found on EU, probably the same on the others):
+
+- At the cave's mouth the scene ends by itself; a mashed A goes on talking to the watchman, so stop pressing when the dialogue is gone. The road back down passes behind a hill (Emil is hidden by it for a few seconds, the camera does not follow him); a rock at the road's foot stops `down`, `left` goes round it.
+- The world map's location list is reopened on Luin each time: D-pad U opens it and moves the cursor, the title bar lags one input behind, A then A (Go).
+- Upstairs in the shop the stairs down are not where the stairs up arrive: after Richter's scene Emil stands in the corridor between the shopkeeper and the armchair; the way down is a push to the right and slightly down (`stick 100 -60 hold=25`; the eight directions from that spot, tried one after the other, found only this one). The shop's door is at the bottom left (`A Exit`).
+- The tutorial fight ended with A alone, in about 15 000 frames (a Polwigle, `BATTLE/ENEMY/aqu400.bin`): its tutorial boxes (`VE01_002_001` to `_004`) did not need the guard or the free-run, which came as text only, and the boxes after the fight (`VE01_002_005` to `_016`) are scenes in the cave.
+- `gcrecomp/tools/script-from-log.py` turns the log of such a run into a tape counted from the files the game opened instead of wall seconds. It replays up to the lakebed on EU and then loses its way on the walk to the cave (a walk that depends on the frame the control came back at): the fights and scenes are repeatable to a few dozen frames, the walking between them is not, so no EU tape is kept.
+
+#### Sound of the tutorial fight (JP rev 0, Linux; `verify-story.sh --audio`)
+
+The run dumps its audio and the log carries the dump's clock (`[dump] frame N: S s`, every 300 frames; `gcrecomp/tools/dump-clock.py` places a frame on the dump). The frame counter is not always the dump's clock. In this run it was, to a tenth of a second (59.9 frames per dump second at speed 1, 239.7 at `speed 4`, all through), and the check below reads the fight where the log's clock puts it (the theme's own start, found by `audio-match.py`, is 2222.10 s of the dump; the clock says 2222.100). In a first run of the same tape (before the clock lines, same build otherwise) the battle theme was 165 s later on the dump than the frame count says (with the `speed 4` stretch taken out), so a first try that placed the fight by its frame read the cave's field theme `MUS_TOSM_D007` instead and looked like a battle theme that never plays; I do not know why the two runs differ (a busy host is the suspect: both ran at `nice -n 19` on a shared machine). The check against the game's own files, in the second run:
+
+| | result |
+| --- | --- |
+| battle theme `MUS_TOSM_B016.brstm` (Richter's model opened at frame 163 807, the theme at 163 861 = 2222.1 s of the dump) | 37 of 37 windows of its first 38 s in place in the file, anchor correlation 0.986 |
+| effects: `g45:rwsd0:w0`, `w1`, `w2`, `g7:rwsd0:w1` (the cries and effects of Richter's group; `brsar-match.py`, score >= 0.5 in the fight) | 4 of 4: 0.56, 0.88, 0.72, 0.59 |
+| voice lines streamed in the fight, each looked for in the dump (the music mixed under them: correlation >= 0.45) | 5 of 7: `VB16_1107` 0.85, `VB10_0301` 0.82, `VB16_1102` 0.69, `VB16_1101` 0.67, `VB16_1114` 0.57; `VB16_0501` (0.5 s) and `VB69_0601` (0.2 s) not found |
+
+Not found is not wrong: the two short lines may be too quiet under the music for a correlation of 0.45, or cut off; I did not look at them further. In the bear fight the archive's `g13` waves (Emil's cries) are found; in the tutorial fight none of them scores 0.5 (nor 0.3 in the first run's first 90 s), though Emil attacks as much: his cries there are probably other waves (the group of the fight is another), which I did not trace. Pitch-shifted effects and the volume and pan of every sound have no reference. The same check on the USA, EU and JP rev 1 releases and on Windows has not been run (80 minutes of play each).
