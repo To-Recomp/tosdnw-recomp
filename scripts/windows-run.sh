@@ -3,10 +3,11 @@
 #
 #   scripts/windows-run.sh --game extracted/wii-us --exe BUILD/tosdnw_boot.exe --secs 125 --out DIR
 #                          [--script FILE] [--options 'A=1;B=2'] [--shots N] [--host win] [--dest tosdnw-win] [--no-send]
-#                          [--wait-quiet PCT] [--quiet-max S]
+#                          [--wait-quiet PCT] [--quiet-max S] [--nand DIR]
 #
 #   --game DIR     an extracted Wii game (sys/, files/); sent once to <dest>/game/<name> (rsync: only what changed), the
 #                  nand skeleton extracted/nand next to it
+#   --nand DIR     the NAND folder sent as <dest>/game/nand, which is made a mirror of it (default extracted/nand: the saves)
 #   --exe FILE     the build of scripts/build-windows.sh (it holds the generated code: for the owner's machines only)
 #   --secs N       the harness stops after N seconds (default 60)
 #   --out DIR      receives game.log, game.err.log, audio.wav, machine.txt, exit-code.txt and shots/
@@ -27,14 +28,14 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 top="${TOP_RECOMP_DIR:-$here/../top-recomp}"
-game=; exe=; secs=60; out=; script=; options=; shots=0; host=win; dest=tosdnw-win; send=1; quiet=30; quiet_max=1800
+game=; exe=; secs=60; out=; script=; options=; shots=0; host=win; dest=tosdnw-win; send=1; nand="$here/extracted/nand"; quiet=30; quiet_max=1800
 while [ $# -gt 0 ]; do
   case "$1" in
     --game) game="$2"; shift 2 ;; --exe) exe="$2"; shift 2 ;; --secs) secs="$2"; shift 2 ;; --out) out="$2"; shift 2 ;;
     --script) script="$2"; shift 2 ;; --options) options="$2"; shift 2 ;; --shots) shots="$2"; shift 2 ;;
-    --host) host="$2"; shift 2 ;; --dest) dest="$2"; shift 2 ;; --no-send) send=0; shift ;;
+    --host) host="$2"; shift 2 ;; --dest) dest="$2"; shift 2 ;; --no-send) send=0; shift ;; --nand) nand="$2"; shift 2 ;;
     --wait-quiet) quiet="$2"; shift 2 ;; --quiet-max) quiet_max="$2"; shift 2 ;;
-    -h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -50,8 +51,8 @@ if [ "$send" = 1 ]; then
   ssh "$host" "New-Item -ItemType Directory -Force '$dest/bin','$dest/game','$dest/in' | Out-Null"
   retry nice -n 19 rsync -az --partial "$exe" "$host:$dest/bin/tosdnw_boot.exe"
   retry nice -n 19 rsync -az "$here"/packaging/windows/*.ps1 "$top/tools/win_console.ps1" "$host:$dest/"
-  retry nice -n 19 rsync -a --partial "$game/sys" "$game/files" "$host:$dest/game/$name/"
-  retry nice -n 19 rsync -a "$here/extracted/nand/" "$host:$dest/game/nand/"
+  retry nice -n 19 rsync -aL --partial "$game/sys" "$game/files" "$host:$dest/game/$name/"
+  retry nice -n 19 rsync -a --delete "$nand/" "$host:$dest/game/nand/"
   [ -z "$script" ] || retry nice -n 19 rsync -az "$script" "$host:$dest/in/"
 fi
 # The machine is shared: wait for a moment when nothing else is using it (see --wait-quiet).

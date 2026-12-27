@@ -2,6 +2,16 @@
 # Play chapter 1 past the second fight (scripts/input/chapter1-richter.txt) and check that the story went on: the files the game opened.
 #
 #   scripts/verify-story.sh --game DIR --build DIR [--secs S] [--workdir DIR] [--audio]
+#   scripts/verify-story.sh --game DIR --windows [--winwork DIR] [--secs S] [--workdir DIR] [--audio]
+#   scripts/verify-story.sh --from-map --game DIR (--build DIR | --windows) [--audio]
+#
+# --from-map: only the cave (scripts/input/load-to-richter.txt, about 15 minutes): the guards, the tutorial fight and, with
+# --audio, its sound. It needs the save made on the world map after Richter joined, in slot 02 of extracted/nand-map (a NAND
+# folder of its own, so that the other scripts' Load menu keeps one slot). Unlike the long tape it does not depend on the
+# walks of an hour of play.
+#
+# --windows: the game runs on the Windows machine (scripts/windows-run.sh, the build of scripts/build-windows.sh in --winwork,
+# default /var/tmp/tosdnw-win) and the same checks judge the log and the audio it wrote there.
 #
 # The save in slot 01 at Luin's inn is needed (see scripts/input/load-to-battle.txt). The run plays
 # scripts/input/chapter1-richter.txt, a recording of a hand-driven USA run in wall seconds (about 70 minutes; USA and Japanese
@@ -26,39 +36,67 @@
 # Pitch-shifted effects (not found by brsar-match) and the volume and pan of any sound have no reference: unchecked.
 set -u
 here="$(cd "$(dirname "$0")/.." && pwd)"
-secs=5300; work=/var/tmp/tosdnw-verify; game=""; build=""; audio=0
+secs=""; work=/var/tmp/tosdnw-verify; game=""; build=""; audio=0; win=0; frommap=0; winwork=/var/tmp/tosdnw-win
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --game) game="$2"; shift 2 ;; --build) build="$2"; shift 2 ;; --secs) secs="$2"; shift 2 ;; --workdir) work="$2"; shift 2 ;; --audio) audio=1; shift ;;
-    -h|--help) sed -n "2,30p" "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --windows) win=1; shift ;; --from-map) frommap=1; shift ;; --winwork) winwork="$2"; shift 2 ;;
+    -h|--help) sed -n "2,41p" "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
-[ -n "$game" ] && [ -n "$build" ] || { echo "give --game and --build" >&2; exit 2; }
+[ -n "$game" ] && { [ -n "$build" ] || [ "$win" = 1 ]; } || { echo "give --game, and --build or --windows" >&2; exit 2; }
 name="$(basename "$game")"
-case "$name" in wii-us) id=52543445 ;; wii-eu) id=52543450 ;; wii-jp0|wii-jp1) id=5254344a ;; *) echo "unknown game $game" >&2; exit 2 ;; esac
-save="$here/extracted/nand/title/00010000/$id/data/01.dat"
-[ -f "$save" ] || { echo "== $name: no save in slot 01 ($save): skipped, not checked"; exit 1; }
-[ "$name" != wii-eu ] || { echo "== $name: the tape does not reproduce on the European release (it stays in the plaza): skipped, not checked (docs/platforms.md: played by hand)"; exit 1; }
+case "$name" in wii-us) id=52543445; release=rt4eaf ;; wii-eu) id=52543450; release=rt4paf ;; wii-jp0) id=5254344a; release=rt4jaf ;; wii-jp1) id=5254344a; release=rt4jaf1 ;; *) echo "unknown game $game" >&2; exit 2 ;; esac
+nand="$here/extracted/nand"; slot=01
+[ "$frommap" != 1 ] || { nand="$here/extracted/nand-map"; slot=02; }
+save="$nand/title/00010000/$id/data/$slot.dat"
+[ -f "$save" ] || { echo "== $name: no save in slot $slot ($save): skipped, not checked"; exit 1; }
+[ "$name" != wii-eu ] || [ "$frommap" = 1 ] || { echo "== $name: the tape does not reproduce on the European release (it stays in the plaza): skipped, not checked (docs/platforms.md: played by hand)"; exit 1; }
 mkdir -p "$work"; log="$work/story_$name.log"; shots="$work/story_$name.shots"; rm -rf "$shots"; mkdir -p "$shots"
 tape="$here/scripts/input/chapter1-richter.txt"
+keys="Map/d21_01.bin VS01_015_001 Map/t11_i05.bin VS01_016_001 VS01_016_020 VS01_017_001 VS01_017_007 VS01_018_001 VS01_018_029
+      VE01_001_001 VE01_002_001 VE01_002_016 VE01_003_001 VE01_004_001 VE01_004_019"
+[ -n "$secs" ] || secs=5300
+if [ "$frommap" = 1 ]; then
+  tape="$here/scripts/input/load-to-richter.txt"
+  keys="VS01_018_001 VS01_018_029 VE01_001_001 VE01_002_001 VE01_002_016"
+  [ "$secs" != 5300 ] || secs=900
+fi
 wav="$work/story_$name.wav"; dump=(); [ "$audio" = 1 ] && dump=(GCRECOMP_DUMP_AUDIO="$wav")
-env TOS_SCRIPT=@"$tape" TOSDNW_SCREENSHOT_DIR="$shots" GCRECOMP_AUDIO=null "${dump[@]}" \
-  timeout $((secs + 100)) "$build/tosdnw_boot" "$game" "$secs" >"$log" 2>&1
+if [ "$win" = 1 ]; then
+  out="$work/win-story_$name"; rm -rf "$out"
+  "$here/scripts/windows-run.sh" --game "$game" --exe "$winwork/build-$release/tosdnw_boot.exe" --secs "$secs" \
+    --script "$tape" --shots 40 --nand "$nand" --out "$out" >&2 || { echo "== $name: the Windows run failed (see $out)"; exit 1; }
+  cat "$out/game.log" "$out/game.err.log" >"$log"
+  [ "$audio" != 1 ] || mv "$out/audio.wav" "$wav"
+  shots="$out/shots"
+else
+  if [ "$frommap" = 1 ]; then
+    # the harness takes its NAND next to the game folder: a sandbox with links to the game and a copy of the NAND
+    box="$work/box_$name"; rm -rf "$box"; mkdir -p "$box/$name"
+    ln -s "$(realpath "$game/sys")" "$box/$name/sys"; ln -s "$(realpath "$game/files")" "$box/$name/files"
+    cp -a "$nand" "$box/nand"
+    run_game="$box/$name"
+  else
+    run_game="$game"
+  fi
+  env TOS_SCRIPT=@"$tape" TOSDNW_SCREENSHOT_DIR="$shots" GCRECOMP_AUDIO=null "${dump[@]}" \
+    timeout $((secs + 100)) "$build/tosdnw_boot" "$run_game" "$secs" >"$log" 2>&1
+fi
 status=0
 bad=$(grep -ac "Bad address" "$log"); stalled=$(grep -ac "(stalled)" "$log")
 echo "== $name: bad addresses $bad, stalls $stalled"
 [ "$bad" = 0 ] && [ "$stalled" = 0 ] || { echo "   FAIL: the run was not clean: $log"; status=1; }
 last=0
-for k in Map/d21_01.bin VS01_015_001 Map/t11_i05.bin VS01_016_001 VS01_016_020 VS01_017_001 VS01_017_007 VS01_018_001 VS01_018_029 \
-         VE01_001_001 VE01_002_001 VE01_002_016 VE01_003_001 VE01_004_001 VE01_004_019; do
+for k in $keys; do
   # the first open of this file after the previous one's
   f=$(LC_ALL=C awk -v k="$k" -v last="$last" 'index($0, "game opened") && index($0, k) { split($3, a, ":"); if (a[1] + 0 >= last) { print a[1]; exit } }' "$log")
   if [ -z "$f" ]; then echo "   FAIL: $k was not opened (after frame $last)"; status=1; break; fi
   echo "   $k at frame $f"; last=$f
 done
-[ "$status" = 0 ] && echo "   the story went on to the end of the cave's first scenes" || echo "   the shots are in $shots (the last ones show where it stopped)"
+[ "$status" = 0 ] && echo "   the story went on to the last of these" || echo "   the shots are in $shots (the last ones show where it stopped)"
 [ "$audio" = 1 ] || exit $status
 
 # The sound of the tutorial fight. Opens are read from the log: [script] frame N: game opened PATH.
