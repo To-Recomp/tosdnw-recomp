@@ -267,7 +267,7 @@ Found with the GameFAQs walkthroughs (HolyLancer9, WishingTikal) once the lakebe
 | --- | --- |
 | USA, Linux | the run it was recorded from; replayed once by `verify-story.sh --audio`: all 16 files in order (`VE01_004_019` at frame 194 922), no bad address, no stall |
 | JP rev 0, Linux | replayed twice, the second time by `verify-story.sh --audio` itself: all 16 files in order (`VE01_004_019` at frame 193 492), no bad address, no stall |
-| JP rev 1, Linux | `verify-story.sh` twice: the first run all 16 files in order (`VE01_004_019` at frame 194 571); the second (`--audio`) failed after `VE01_003_014`: the fight ended later, and the recorded walk down the cave never touched what starts `VE01_004` (Emil stands in the corridor to the end). No bad address, no stall. The tape is not reliable on this release |
+| JP rev 1, Linux | `verify-story.sh --audio` once failed after `VE01_003_014`: the fight ended later and the recorded walk down the cave was lost in its dialogue (Emil stands in the corridor to the end). The tape now waits for `VE01_002_016` and `VE01_003_014` before those two walks: all 16 files in order (`VE01_004_019` at frame 204 036), and the same on JP rev 0 (202 467) and USA (200 336), no bad address, no stall. One run per release with this tape |
 | EU, Linux | not by the tape (below); played by hand with a screenshot per step: all of it, to `VE01_004_019` |
 | Windows | not run |
 
