@@ -144,7 +144,7 @@ Not tested on Windows: listening, a minimised window during play, a gamepad, vsy
 
 ## Not tested
 
-- Chapter 1 past the skit *Seeing is Believing* (the Sorcerer's Ring and on); past `VE01_004` on any release but USA Linux; the audio of everything after the tutorial fight, and the tutorial fight's audio on EU and Windows; combat other than the bear, Marta's fight and the tutorial one; the EU chapter by a tape (it was played by hand).
+- Chapter 1 past the moss switch in the Sinoa cave: on USA Linux, by hand, Emil got the Sorcerer's Ring after *Seeing is Believing*, aimed it with the right stick (the Wii Remote's pointer), fired, pressed the switch it revealed and the door opened; the next fight (the Imp of the walkthroughs) was not reached, the drive by screenshots lost its way in the cave; past `VE01_004` on any release but USA Linux; the audio of everything after the tutorial fight, and the tutorial fight's audio on EU and Windows; combat other than the bear, Marta's fight and the tutorial one; the EU chapter by a tape (it was played by hand).
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
 
