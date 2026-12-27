@@ -1183,6 +1183,9 @@ shot e11
 press-until-file no-such-file A every=50 timeout=10
 shot e12
 wait-seconds 8.00
+# The same for the tutorial fight's last line, before the walk after f12 that starts the corridor scene: walked over during
+# the fight's dialogue, that walk is lost.
+press-until-file VE01_002_016 A every=50 timeout=400
 press-until-file no-such-file A every=50 timeout=10
 shot f1
 press-until-file no-such-file A every=50 timeout=10
@@ -1224,6 +1227,9 @@ stick up hold=250
 wait-seconds 3
 shot g3
 wait-seconds 8.00
+# The scene in the corridor (VE01_003) has to be over before the walk after h6, which starts VE01_004: the fight before it
+# ends a few thousand frames sooner or later from run to run, so wait for the scene's last line instead of a fixed time.
+press-until-file VE01_003_014 A every=50 timeout=300
 press-until-file no-such-file A every=50 timeout=10
 shot h1
 press-until-file no-such-file A every=50 timeout=10

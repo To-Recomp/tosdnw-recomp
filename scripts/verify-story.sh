@@ -26,7 +26,7 @@
 # Pitch-shifted effects (not found by brsar-match) and the volume and pan of any sound have no reference: unchecked.
 set -u
 here="$(cd "$(dirname "$0")/.." && pwd)"
-secs=4800; work=/var/tmp/tosdnw-verify; game=""; build=""; audio=0
+secs=5300; work=/var/tmp/tosdnw-verify; game=""; build=""; audio=0
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"
 while [ $# -gt 0 ]; do
   case "$1" in
