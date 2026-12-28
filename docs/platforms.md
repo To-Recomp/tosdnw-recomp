@@ -131,7 +131,7 @@ The Japanese opening movie (and only it: USA and EU matched in every run) loses 
 
 What I tried, on 3 to 10 runs each (a run is 1.7 minutes; 1 s windows of the movie that match the track, 36 s): the AI lead at 60 ms (the old default), 30, 20, 35, and now 15 ms with 45 ms of silence queued in the sink (`GCRECOMP_AI_LEAD_MS`, `GCRECOMP_AI_PRIME_MS`). With the old 60 ms none of about 6 runs was clean (78-91 %); with the new defaults 5 of 14 JP runs were (97 %, one first-window mismatch that every run has: the movie's first second), the rest 78-94 %; USA and EU were at 100 % in every run. So the lead matters little or not, and the rest comes from the guest being late by a few milliseconds at the heaviest moments of the movie. What did not show: disc reads (`GCRECOMP_DI_SLOW_MS=2`: none in 6 runs), the renderer (`[sguard] stalls=0`), late idle wakes (`GCRECOMP_LATE_TRACE=4`: none), dropped pictures, sink underruns (0). Not tried: making the guest faster (30 `gdb` samples of a Linux run put the time in the picture decoder, `func_8015A008` to `func_8015C62C` in JP rev 1, with the memory accessors' guard slow path in 5 of the 35 top frames), which is what a margin of a few milliseconds would need. On Linux with a quiet host (load 2 to 6) the movie matched 100 % on all four releases and in 6 of 6 JP rev 0 runs at both 30 and 60 ms.
 
-Not tested on Windows: listening, a minimised window during play, a gamepad, vsync and the overlay, a second Windows machine, any part of the game outside the title, the opening movie, the field menu and the first fight.
+Not tested on Windows: listening, a minimised window during play, a gamepad, vsync and the overlay, a second Windows machine, any part of the game other than the title, the opening movie, the field menu and the fights (the bear, Marta's, Richter's tutorial fight).
 
 ## Next steps, in order
 
@@ -144,7 +144,7 @@ Not tested on Windows: listening, a minimised window during play, a gamepad, vsy
 
 ## Not tested
 
-- Chapter 1 past the moss switch in the Sinoa cave: on USA Linux, by hand, Emil got the Sorcerer's Ring after *Seeing is Believing*, aimed it with the right stick (the Wii Remote's pointer), fired, pressed the switch it revealed and the door opened; the next fight (the Imp of the walkthroughs) was not reached, the drive by screenshots lost its way in the cave; past `VE01_004` on any release but USA Linux; the audio of everything after the tutorial fight, and the tutorial fight's audio on EU and Windows; combat other than the bear, Marta's fight and the tutorial one; the EU chapter by a tape (it was played by hand).
+- Chapter 1 past the moss switch in the Sinoa cave: on USA Linux, by hand, Emil got the Sorcerer's Ring after *Seeing is Believing*, aimed it with the right stick (the Wii Remote's pointer), fired, pressed the switch it revealed and the door opened; the next fight (the Imp of the walkthroughs) was not reached, the drive by screenshots lost its way in the cave; past `VE01_004` on any release but USA Linux; the audio of everything after the tutorial fight, and  combat other than the bear, Marta's fight and the tutorial one; the EU chapter by a tape (it was played by hand).
 - Differences between the USA, Europe and Japan builds beyond sizes and function counts.
 - PS3: only the PKG header is read.
 
@@ -269,7 +269,7 @@ Found with the GameFAQs walkthroughs (HolyLancer9, WishingTikal) once the lakebe
 | JP rev 0, Linux | replayed twice, the second time by `verify-story.sh --audio` itself: all 16 files in order (`VE01_004_019` at frame 193 492), no bad address, no stall |
 | JP rev 1, Linux | `verify-story.sh --audio` once failed after `VE01_003_014`: the fight ended later and the recorded walk down the cave was lost in its dialogue (Emil stands in the corridor to the end). The tape now waits for `VE01_002_016` and `VE01_003_014` before those two walks: all 16 files in order (`VE01_004_019` at frame 204 036), and the same on JP rev 0 (202 467) and USA (200 336), no bad address, no stall. One run per release with this tape |
 | EU, Linux | not by the tape (below); played by hand with a screenshot per step: all of it, to `VE01_004_019` |
-| Windows | not run |
+| Windows | the long tape does not hold: USA stayed downstairs in the shop, JP rev 0 wandered in Luin's streets (one run each). The fight is checked there by the short route below |
 
 #### The European release, by hand
 
@@ -290,6 +290,23 @@ What the route needed that the notes above do not say (found on EU, probably the
 - Upstairs in the shop the stairs down are not where the stairs up arrive: after Richter's scene Emil stands in the corridor between the shopkeeper and the armchair; the way down is a push to the right and slightly down (`stick 100 -60 hold=25`; the eight directions from that spot, tried one after the other, found only this one). The shop's door is at the bottom left (`A Exit`).
 - The tutorial fight ended with A alone, in about 15 000 frames (a Polwigle, `BATTLE/ENEMY/aqu400.bin`): its tutorial boxes (`VE01_002_001` to `_004`) did not need the guard or the free-run, which came as text only, and the boxes after the fight (`VE01_002_005` to `_016`) are scenes in the cave.
 - `gcrecomp/tools/script-from-log.py` turns the log of such a run into a tape counted from the files the game opened instead of wall seconds. It replays up to the lakebed on EU and then loses its way on the walk to the cave (a walk that depends on the frame the control came back at): the fights and scenes are repeatable to a few dozen frames, the walking between them is not, so no EU tape is kept.
+
+#### The tutorial fight by the short route (all four releases, Linux and Windows; `verify-story.sh --from-map`)
+
+The game allows a save on the world map. One per release, made at Luin's gate once Richter has joined (USA and Japanese rev 0: the long tape replayed up to that map; European: replayed to the lakebed, then driven by hand), lets `scripts/input/load-to-richter.txt` reach the fight in about 8 minutes and `verify-story.sh --from-map --audio` judge it in about 15 (`--windows` for the Windows machine). The Japanese save serves both revisions. Final runs:
+
+| release | theme windows | waves (4) | voice lines |
+| --- | --- | --- | --- |
+| USA, Linux | 35/37 | 4 | 5 of 7 |
+| USA, Windows | 35/37 | 4 | 4 of 5 |
+| EU, Linux | 35/37 | 4 | 5 of 6 |
+| EU, Windows | 35/37 | 4 | 5 of 7 |
+| JP rev 0, Linux | 34/37 | 4 | 4 of 5 |
+| JP rev 0, Windows | 36/37 | 4 | 4 of 6 |
+| JP rev 1, Linux | 36/37 | 4 | 5 of 6 |
+| JP rev 1, Windows | 33/37 | 4 | 4 of 6 |
+
+No bad address and no stall in any of them. A first European run on Windows failed: the door at the end of the cave opened and nothing walked Emil through it; the script now pushes up after the door (one passing run per cell since, so not a measure of how often it holds). `VB69_0601` was found in none of these runs; I did not find out why.
 
 #### Past `VE01_004` (USA, Linux, by hand)
 

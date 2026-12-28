@@ -6,8 +6,8 @@
 #   scripts/verify-story.sh --from-map --game DIR (--build DIR | --windows) [--audio]
 #
 # --from-map: only the cave (scripts/input/load-to-richter.txt, about 15 minutes): the guards, the tutorial fight and, with
-# --audio, its sound. It needs the save made on the world map after Richter joined, in slot 02 of extracted/nand-map (a NAND
-# folder of its own, so that the other scripts' Load menu keeps one slot). Unlike the long tape it does not depend on the
+# --audio, its sound. It needs the save made on the world map after Richter joined, as slot 01 of extracted/nand-map (a NAND
+# folder of its own; scripts/input/load-to-richter.txt says how it is made). Unlike the long tape it does not depend on the
 # walks of an hour of play.
 #
 # --windows: the game runs on the Windows machine (scripts/windows-run.sh, the build of scripts/build-windows.sh in --winwork,
@@ -49,10 +49,10 @@ done
 [ -n "$game" ] && { [ -n "$build" ] || [ "$win" = 1 ]; } || { echo "give --game, and --build or --windows" >&2; exit 2; }
 name="$(basename "$game")"
 case "$name" in wii-us) id=52543445; release=rt4eaf ;; wii-eu) id=52543450; release=rt4paf ;; wii-jp0) id=5254344a; release=rt4jaf ;; wii-jp1) id=5254344a; release=rt4jaf1 ;; *) echo "unknown game $game" >&2; exit 2 ;; esac
-nand="$here/extracted/nand"; slot=01
-[ "$frommap" != 1 ] || { nand="$here/extracted/nand-map"; slot=02; }
-save="$nand/title/00010000/$id/data/$slot.dat"
-[ -f "$save" ] || { echo "== $name: no save in slot $slot ($save): skipped, not checked"; exit 1; }
+nand="$here/extracted/nand"
+[ "$frommap" != 1 ] || nand="$here/extracted/nand-map"
+save="$nand/title/00010000/$id/data/01.dat"
+[ -f "$save" ] || { echo "== $name: no save in slot 01 ($save): skipped, not checked"; exit 1; }
 [ "$name" != wii-eu ] || [ "$frommap" = 1 ] || { echo "== $name: the tape does not reproduce on the European release (it stays in the plaza): skipped, not checked (docs/platforms.md: played by hand)"; exit 1; }
 mkdir -p "$work"; log="$work/story_$name.log"; shots="$work/story_$name.shots"; rm -rf "$shots"; mkdir -p "$shots"
 tape="$here/scripts/input/chapter1-richter.txt"

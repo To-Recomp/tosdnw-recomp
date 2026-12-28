@@ -1,10 +1,11 @@
 # Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md): from a save made on the world map to Richter's
 # tutorial fight in Lake Sinoa Cave, a few minutes instead of the hour of chapter1-richter.txt. speed 1 throughout.
 #
-# The save (per release, not in git): slot 02, made with the game's own menu (+ > System > Save) on the world map at Luin's
-# gate after Richter has joined (VS01_017); Emil and Richter are in the party. It was made by playing chapter1-richter.txt up
-# to that map and saving (docs/platforms.md). With two slots used, the Load menu's cursor is on slot 01: D goes to 02.
-# `scripts/verify-story.sh --from-map` keeps it apart from the other scripts' saves (extracted/nand-map).
+# The save (per release, not in git): made with the game's own menu (+ > System > Save) on the world map at Luin's gate after
+# Richter has joined (VS01_017), Emil and Richter in the party, by playing chapter1-richter.txt up to that map and saving into
+# slot 02 (docs/platforms.md). `scripts/verify-story.sh --from-map` reads it as slot 01 of a NAND of its own,
+# extracted/nand-map: copy that 02.dat there as 01.dat, next to the banner.bin of the usual save. The Load menu is then the
+# same as in load-to-battle.txt (U to slot 01).
 wait-seconds 70
 press S
 wait-seconds 25
@@ -13,7 +14,7 @@ wait-seconds 16
 shot title-load
 press A hold=8
 wait-seconds 6
-press D hold=8
+press U hold=8
 wait-seconds 2
 shot load-menu
 press A hold=8
@@ -162,6 +163,9 @@ press-until-file no-such-file A every=50 timeout=10
 shot d1
 press-until-file no-such-file A every=50 timeout=10
 shot d2
+# The door at the cave's end opens on A; where it leaves Emil short of the way through, walk on (nothing during the scene).
+stick up hold=100
+wait-seconds 3
 press-until-file no-such-file A every=50 timeout=10
 shot d3
 press-until-file no-such-file A every=50 timeout=10
@@ -170,6 +174,9 @@ press-until-file no-such-file A every=50 timeout=10
 shot d5
 press-until-file no-such-file A every=50 timeout=10
 shot d6
+# The door at the cave's end opens on A; where it leaves Emil short of the way through, walk on (nothing during the scene).
+stick up hold=100
+wait-seconds 3
 press-until-file no-such-file A every=50 timeout=10
 shot d7
 press-until-file no-such-file A every=50 timeout=10
