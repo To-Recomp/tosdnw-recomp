@@ -1,0 +1,54 @@
+name: Release
+
+# Pushing a tag vX.Y.Z (or vX.Y.Z-rc.N, published as a pre-release) publishes the sources with SHA256SUMS.
+# No binary: the executable holds code generated from the player's main.dol, which is never distributed.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# A tag build is never cancelled.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dump identification
+        run: |
+          pipx run pytest tests
+      - name: Shell scripts parse
+        run: for f in scripts/*.sh; do bash -n "$f"; done
+
+  publish:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # git archive takes tracked files only: nothing generated or extracted from a game can get in.
+      - name: Archives
+        run: |
+          name="tosdnw-recomp-${GITHUB_REF_NAME#v}-source"
+          mkdir dist
+          git archive --format=tar.gz --prefix="$name/" -o "dist/$name.tar.gz" HEAD
+          git archive --format=zip --prefix="$name/" -o "dist/$name.zip" HEAD
+          (cd dist && sha256sum "$name.tar.gz" "$name.zip" > SHA256SUMS)
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=(--verify-tag --generate-notes)
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "tosdnw-recomp $GITHUB_REF_NAME" \
+            --notes "Sources only: no binary and nothing from the game. Build from your own disc (README.md); needs To-Recomp/gcrecomp main." \
+            "${flags[@]}" dist/*

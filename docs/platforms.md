@@ -45,7 +45,7 @@ No symbol file exists yet, so the generated code names no SDK function and no `l
 
 ## Wii USA: boot state (`tosdnw_boot`, headless-capable harness in `src/main.cpp`)
 
-Done in `gcrecomp` (branch `wii-mem2`; tests `memory_mem2_test`, `ios_test`, 41 of 41 pass):
+Done in `gcrecomp` (tests `memory_mem2_test`, `ios_test`, 41 of 41 pass):
 - **MEM2**: one host span with MEM1 at offset 0 and MEM2 at `0x10000000`, the Wii's own physical map: cached `0x90000000`, uncached `0xD0000000`; `GameConfig.mem2_size` writes the Wii low memory (MEM1/MEM2 sizes and arenas, IOS heap, clocks 729/243 MHz).
 - **Hollywood IPC and an IOS**: the game's own SDK code runs unchanged against `PPCMSG/PPCCTRL/ARMMSG` and `HW_PPCIRQFLAG/MASK` (both at `0xCD000000` and `0xCD800000`); requests are decoded from MEM2 and run against devices: `/dev/di` (serves the extracted disc through its FST, so the SDK's DVD code runs natively), `/dev/es`, `/dev/fs` plus NAND files on a host folder with a generated `SYSCONF`, `/dev/stm/*`, and a Bluetooth controller that never pairs. The scheduler takes a device interrupt so the IPC handler runs when every thread is blocked.
 - `0xCD00xxxx` mirrors of VI, PI, DSP, SI, EXI and AI fold onto `0xCC00xxxx`.
@@ -55,7 +55,7 @@ Symbols (`symbols/rt4eaf.csv`, 297 names): `tools/sdk-identify` with Twilight Pr
 
 What the USA build does today (headless run, 30 s): `_start`, OS and exception tables, IPC to `/dev/stm/*`, `/dev/es` (title id, data directory), `SYSCONF` read through `/dev/fs`, `/dev/di` opened, GX initialised, the 14 interrupt handlers registered, the memory manager creates its five heaps (MEM1 18.7 MB, MEM2 3 + 18 + 30 + 3.8 MB) and allocates, the home-button-menu archive `HomeButton2/homeBtn_ENG.arc` is read from the disc through `/dev/di` at its FST offset.
 
-Two defects found and fixed on the way (both in `gcrecomp`, branch `wii-mem2`):
+Two defects found and fixed on the way (both in `gcrecomp`):
 - **SDK scheduler reached directly.** The Wii's DVD code calls `SelectThread` (`0x801223A8`) and `__OSReschedule` (`0x801225D0`); recompiled, they load a thread's registers from its `OSContext` (`OSLoadContext`) and replaced the running context (`r1` became `0x802210A8`, `r29` an instruction word: the source of the `Bad address` lines). Both are now replacements in `thread_funcs.cpp`.
 - **Generator: `bctr` tail calls fell through.** The fallback of an unresolved `bctr` ran the indirect call and then continued into the code laid out after it; the allocator thunk `0x801AA328` (a tail call through the allocator's function table) was fused with the neighbouring thunk and looped for ever. The recompiler now emits `return;` after the switch. This changes the generated code of every game, GameCube ones included (the old output was wrong there too, but no regression run of `tos-recomp` was done).
 
