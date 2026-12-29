@@ -89,6 +89,9 @@ int main(int argc, char** argv) {
 
   gp::Config gp_config;
   gp_config.screenshot_dir = std::getenv("TOSDNW_SCREENSHOT_DIR");
+  // The directory alone only receives the `shot` commands of a script: gcrecomp's default (0) would also write every
+  // presented frame (3 to 4 MB each: a long run fills the disk). TOSDNW_MAX_SHOTS=N asks for the first N frames too.
+  gp_config.max_screenshots = -1;
   if (const char* shots = std::getenv("TOSDNW_MAX_SHOTS")) gp_config.max_screenshots = std::atoi(shots);
   const bool graphics = gp::init(gp_config);
   if (!graphics) std::fprintf(stderr, "[boot] no graphics: running without a window\n");

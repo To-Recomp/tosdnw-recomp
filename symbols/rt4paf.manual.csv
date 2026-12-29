@@ -20,3 +20,5 @@
 0x800A6B54,OSPanic  #  [rt4eaf 0x8011B68C]
 # Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
 0x800C0648,AIInitDMA  #  [rt4eaf 0x80135084]
+# Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
+0x800F0A54,WPADProbe  #  [rt4eaf 0x801659C0]

@@ -1,0 +1,222 @@
+# Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md): from a save made on the world map to Richter's
+# tutorial fight in Lake Sinoa Cave, a few minutes instead of the hour of chapter1-richter.txt. speed 1 throughout.
+#
+# The save (per release, not in git): made with the game's own menu (+ > System > Save) on the world map at Luin's gate after
+# Richter has joined (VS01_017), Emil and Richter in the party, by playing chapter1-richter.txt up to that map and saving into
+# slot 02 (docs/platforms.md). `scripts/verify-story.sh --from-map` reads it as slot 01 of a NAND of its own,
+# extracted/nand-map: copy that 02.dat there as 01.dat, next to the banner.bin of the usual save. The Load menu is then the
+# same as in load-to-battle.txt (U to slot 01).
+wait-seconds 70
+press S
+wait-seconds 25
+press A+B hold=200
+wait-seconds 16
+shot title-load
+press A hold=8
+wait-seconds 6
+press U hold=8
+wait-seconds 2
+shot load-menu
+press A hold=8
+wait-seconds 3
+press A hold=8
+wait-seconds 16
+shot map
+# Location list: Lake Sinoa Cave, A, A (Go).
+press U hold=8
+wait-seconds 3
+press U hold=8
+wait-seconds 2
+press A hold=8
+wait-seconds 4
+press A hold=8
+wait-seconds 14
+shot lakebed
+# From here on, the same commands as in chapter1-richter.txt.
+stick right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up+left hold=200
+wait-seconds 2
+shot w3
+wait-seconds 8.00
+stick right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+shot x1
+stick up hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up+left hold=200
+wait-seconds 2
+stick left hold=60
+wait-seconds 1
+stick up hold=60
+wait-seconds 2
+shot x2
+wait-seconds 8.00
+stick down+right hold=100
+wait-seconds 1
+stick right hold=200
+wait-seconds 1
+stick up+right hold=150
+wait-seconds 1
+stick right hold=200
+wait-seconds 1
+stick right hold=300
+wait-seconds 1
+stick down+right hold=200
+wait-seconds 1
+stick right hold=300
+wait-seconds 2
+shot y1
+stick right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up+right hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up hold=200
+wait-seconds 1
+stick up+left hold=200
+wait-seconds 2
+stick left hold=60
+wait-seconds 1
+stick up hold=60
+wait-seconds 2
+shot y2
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot z1
+press-until-file no-such-file A every=50 timeout=10
+shot z2
+press-until-file no-such-file A every=50 timeout=10
+shot z3
+press-until-file no-such-file A every=50 timeout=10
+shot z4
+press-until-file no-such-file A every=50 timeout=10
+shot z5
+press-until-file no-such-file A every=50 timeout=10
+shot z6
+press-until-file no-such-file A every=50 timeout=10
+shot z7
+press-until-file no-such-file A every=50 timeout=10
+shot z8
+wait-seconds 8.00
+stick up hold=250
+wait-seconds 1
+stick up hold=250
+wait-seconds 1
+stick up hold=250
+wait-seconds 2
+shot a1
+stick up hold=250
+wait-seconds 1
+stick up hold=250
+wait-seconds 3
+shot a2
+stick up hold=250
+wait-seconds 3
+shot a3
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot b1
+press-until-file no-such-file A every=50 timeout=10
+shot b2
+press-until-file no-such-file A every=50 timeout=10
+shot b3
+press-until-file no-such-file A every=50 timeout=10
+shot b4
+press-until-file no-such-file A every=50 timeout=10
+shot b5
+press-until-file no-such-file A every=50 timeout=10
+shot b6
+press-until-file no-such-file A every=50 timeout=10
+shot b7
+press-until-file no-such-file A every=50 timeout=10
+shot b8
+wait-seconds 8.00
+stick up hold=250
+wait-seconds 2
+shot c1
+stick up hold=250
+wait-seconds 3
+shot c2
+stick up hold=250
+wait-seconds 3
+shot c3
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot d1
+press-until-file no-such-file A every=50 timeout=10
+shot d2
+# The door at the cave's end opens on A; where it leaves Emil short of the way through, walk on (nothing during the scene).
+stick up hold=100
+wait-seconds 3
+press-until-file no-such-file A every=50 timeout=10
+shot d3
+press-until-file no-such-file A every=50 timeout=10
+shot d4
+press-until-file no-such-file A every=50 timeout=10
+shot d5
+press-until-file no-such-file A every=50 timeout=10
+shot d6
+# The door at the cave's end opens on A; where it leaves Emil short of the way through, walk on (nothing during the scene).
+stick up hold=100
+wait-seconds 3
+press-until-file no-such-file A every=50 timeout=10
+shot d7
+press-until-file no-such-file A every=50 timeout=10
+shot d8
+press-until-file no-such-file A every=50 timeout=10
+shot d9
+press-until-file no-such-file A every=50 timeout=10
+shot d10
+press-until-file no-such-file A every=50 timeout=10
+shot d11
+press-until-file no-such-file A every=50 timeout=10
+shot d12
+wait-seconds 8.00
+press-until-file no-such-file A every=50 timeout=10
+shot e1
+press-until-file no-such-file A every=50 timeout=10
+shot e2
+press-until-file no-such-file A every=50 timeout=10
+shot e3
+press-until-file no-such-file A every=50 timeout=10
+shot e4
+press-until-file no-such-file A every=50 timeout=10
+shot e5
+press-until-file no-such-file A every=50 timeout=10
+shot e6
+press-until-file no-such-file A every=50 timeout=10
+shot e7
+press-until-file no-such-file A every=50 timeout=10
+shot e8
+press-until-file no-such-file A every=50 timeout=10
+shot e9
+press-until-file no-such-file A every=50 timeout=10
+shot e10
+press-until-file no-such-file A every=50 timeout=10
+shot e11
+press-until-file no-such-file A every=50 timeout=10
+shot e12
+wait-seconds 8.00
+# The same for the tutorial fight's last line, before the walk after f12 that starts the corridor scene: walked over during
+# the fight's dialogue, that walk is lost.
+press-until-file VE01_002_016 A every=50 timeout=500
+wait-seconds 40
+shot won

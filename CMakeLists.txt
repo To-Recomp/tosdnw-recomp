@@ -24,4 +24,13 @@ endif()
 add_executable(tosdnw_boot src/main.cpp ${GENERATED_SOURCES})
 target_include_directories(tosdnw_boot PRIVATE ${GENERATED_DIR})
 target_compile_options(tosdnw_boot PRIVATE -O1 -w)
-target_link_libraries(tosdnw_boot PRIVATE gcrecomp_gp gcrecomp_runtime gcrecomp_gx gcrecomp_audio gcrecomp_input pthread)
+target_link_libraries(tosdnw_boot PRIVATE gcrecomp_gp gcrecomp_runtime gcrecomp_gx gcrecomp_audio gcrecomp_input)
+if(WIN32)
+  # What the libraries and the static SDL3 need from Windows, then a 512 MB main-thread stack (the generated code
+  # recurses deeply, as `ulimit -s unlimited` allows on Linux). Same line as tos-recomp's toolkit.
+  target_link_libraries(tosdnw_boot PRIVATE m kernel32 user32 gdi32 winmm imm32 ole32 oleaut32 version uuid advapi32
+    setupapi shell32 dinput8 xinput1_4)
+  target_link_options(tosdnw_boot PRIVATE -Wl,--stack,536870912)
+else()
+  target_link_libraries(tosdnw_boot PRIVATE pthread)
+endif()

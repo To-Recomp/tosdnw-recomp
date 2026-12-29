@@ -26,3 +26,5 @@
 0x80139C28,KPADRead
 # same, KPADInit (0x80172D00): 36 of 40
 0x8013A354,KPADInit
+# Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
+0x800F9948,WPADProbe  #  [rt4eaf 0x801659C0]

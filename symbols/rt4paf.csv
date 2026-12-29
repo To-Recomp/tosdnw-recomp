@@ -305,3 +305,5 @@
 0x80106540,WUDInit
 # Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
 0x800C0648,AIInitDMA
+# Refreshed from rt4eaf by scripts/port-symbols.py --update (entries absent above).
+0x800F0A54,WPADProbe

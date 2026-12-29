@@ -1,0 +1,23 @@
+# Input script for gcrecomp's TOS_SCRIPT (gcrecomp/docs/INPUT_SCRIPT.md); times are wall seconds from the start of the run.
+# Skips the opening movie (+ at 70 s), waits for "Press A and B" and holds both (the title needs the two held for a moment;
+# a Nunchuk must be attached, which gcrecomp does by default), then plays three menu effects:
+# D at 111 s and U at 115 s (shots named title-* are taken around them when a screenshot directory is set) move the cursor of the title menu (NEW GAME, LOAD, OPTIONS), A at 119 s confirms NEW GAME.
+wait-seconds 70
+press S
+wait-seconds 20
+shot title-before
+wait-seconds 5
+press A+B hold=200
+wait-seconds 8
+shot title-menu
+wait-seconds 8
+press D hold=8
+wait-seconds 2
+shot title-after-down
+wait-seconds 2
+press U hold=8
+wait-seconds 4
+press A hold=8
+wait-seconds 2
+shot title-after-confirm
+wait-seconds 6
