@@ -35,6 +35,7 @@
 #     with the music, a line is found at a correlation of 0.45 or more) are in the dump, each where the dump has it.
 # Pitch-shifted effects (not found by brsar-match) and the volume and pan of any sound have no reference: unchecked.
 set -u
+export SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT=0xffff/0xffff  # hide the host's pads: their input is added to the script's
 here="$(cd "$(dirname "$0")/.." && pwd)"
 secs=""; work=/var/tmp/tosdnw-verify; game=""; build=""; audio=0; win=0; frommap=0; winwork=/var/tmp/tosdnw-win
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"

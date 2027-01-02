@@ -17,6 +17,7 @@
 # Known limits: three effects of one menu; a voice resampled by AX is not found (pitch-shifted waves do not correlate); the
 # effect's volume and pan have no reference.
 set -u
+export SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT=0xffff/0xffff  # hide the host's pads: their input is added to the script's
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"

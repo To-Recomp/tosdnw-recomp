@@ -21,7 +21,10 @@ New-Item -ItemType Directory -Force -Path $out, "$out\shots" | Out-Null
 
 $env:GCRECOMP_DUMP_AUDIO = Join-Path $out 'audio.wav'
 if ($Shots -gt 0) { $env:TOSDNW_SCREENSHOT_DIR = Join-Path $out 'shots'; $env:TOSDNW_MAX_SHOTS = "$Shots" }
-if ($InputScript -ne '') { $env:TOS_SCRIPT = '@' + (Join-Path $PSScriptRoot "in\$InputScript") }
+if ($InputScript -ne '') {
+  $env:TOS_SCRIPT = '@' + (Join-Path $PSScriptRoot "in\$InputScript")
+  $env:SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT = '0xffff/0xffff'  # a scripted run must not get the machine's pads too
+}
 foreach ($o in ($Options -split ';' | Where-Object { $_ -match '^\s*\w+=' })) { $k, $v = $o.Split('=', 2); [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim(), 'Process') }
 
 $os = Get-CimInstance Win32_OperatingSystem

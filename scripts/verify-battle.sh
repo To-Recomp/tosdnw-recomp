@@ -33,6 +33,7 @@
 # be told) are not found by brsar-match (pitch-shifted waves do not correlate), so most of the fight's effects are unchecked;
 # the volume and pan of a voice have no reference.
 set -u
+export SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT=0xffff/0xffff  # hide the host's pads: their input is added to the script's
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 gcrecomp="${GCRECOMP_DIR:-$here/../gcrecomp}"
